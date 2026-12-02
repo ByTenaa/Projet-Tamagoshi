@@ -1,0 +1,9 @@
+build/
+out/
+.cache/
+*.o
+*.obj
+*.exe
+*.zip
+compile_commands.json
+__pycache__/
