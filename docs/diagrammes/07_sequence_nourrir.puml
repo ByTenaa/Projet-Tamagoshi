@@ -1,0 +1,48 @@
+@startuml 07_sequence_nourrir
+!include sequence.iuml
+title Séquence : le joueur clique sur « Nourrir (5) »
+
+actor Joueur
+participant "window\n<<sf::RenderWindow>>" as Window
+participant "game : Game" as Game
+participant "ui : UI" as UI
+participant "wallet : Wallet" as Wallet
+participant "actions :\nActionController" as Actions
+participant "creature : Creature" as Creature
+participant "hunger, happiness :\nNeed" as Need
+participant "StateResolver" as SR <<statique>>
+
+Joueur -> Window : clic sur le bouton (ou touche N)
+Game -> Window : pollEvent(event)
+Window --> Game : MouseButtonPressed
+Game -> UI : handleEvent(event)
+UI -> UI : buttons[0].isClicked(position)
+UI --> Game : UIAction::Feed
+note right of UI : L'interface ne touche pas\nà la patate : elle dit seulement\nce que le joueur demande.
+
+Game -> Game : performAction(Feed)
+Game -> Wallet : spend(cfg::FeedCost = 5)
+
+alt assez de pièces (coins >= 5)
+  Wallet -> Wallet : coins -= 5
+  Wallet --> Game : true
+  Game -> Actions : feed(creature)
+  Actions -> Creature : feed()
+  Creature -> Need : hunger.increase(30)
+  Need -> Need : setValue() : bornée à [0, 100]
+  Creature -> Need : happiness.increase(4)
+  Creature -> Creature : refreshStates()
+  Creature -> SR : resolve(*this)
+  SR --> Creature : états recalculés\n(Affamée disparaît si faim > 20)
+  Game -> UI : onAction(Feed)
+  UI -> UI : animation « eat » + pommes
+else pas assez de pièces
+  Wallet --> Game : false (rien n'est débité)
+  Game -> UI : showMessage("Pas assez de pièces !...")
+end
+
+== image suivante ==
+Game -> UI : draw(window, creature)
+UI -> Window : jauge Faim plus pleine,\ncompteur de pièces à jour
+Window --> Joueur : display()
+@enduml

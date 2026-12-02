@@ -1,0 +1,120 @@
+@startuml 02_modele_temps
+!include style.iuml
+title Modèle de la patate, temps de jeu et évolution
+
+enum NeedKind <<enum>> {
+  Hunger
+  Cleanliness
+  Happiness
+}
+
+class Need {
+  - name : string
+  - value : float
+  - decayPerSecond : float
+  + Need(name : string, decayPerSecond : float, initialValue : float = 85)
+  + update(dt : float)
+  + increase(amount : float)
+  + decrease(amount : float)
+  + setValue(v : float)
+  + getValue() : float
+  + getRatio() : float
+  + isAlmostFull() : bool
+  + isAlmostEmpty() : bool
+}
+
+class Creature {
+  - name : string
+  - age : float
+  - stage : EvolutionStage
+  - form : EvolutionForm
+  - states : vector<CreatureState>
+  + Creature(name : string = "Cesichi")
+  + update(dt : float, decayFactor : float = 1)
+  + feed()
+  + clean()
+  + play(result : MiniGameResult)
+  + provoke() : bool
+  + evolveTo(stage : EvolutionStage, form : EvolutionForm)
+  + getNeed(kind : NeedKind) : Need&
+  + getStates() : vector<CreatureState>
+  + hasState(s : CreatureState) : bool
+  + isDead() : bool
+  - refreshStates()
+}
+
+enum CreatureState <<enum>> {
+  Happy
+  Full
+  Clean
+  Thriving
+  Sad
+  Hungry
+  Dirty
+  Sick
+  Dying
+}
+
+class StateResolver <<statique>> {
+  + {static} resolve(creature : Creature) : vector<CreatureState>
+}
+
+enum EvolutionStage <<enum>> {
+  Baby
+  Teen
+  Adult
+}
+
+enum EvolutionForm <<enum>> {
+  Neutral
+  Favorable
+  Unfavorable
+}
+
+class GameClock {
+  - gameSeconds : float
+  - timeScale : float
+  + update(realDt : float) : float
+  + getGameTime() : float
+  + setGameTime(t : float)
+  + getTimeScale() : float
+  + setTimeScale(s : float)
+}
+
+class EvolutionManager {
+  - deadlines : vector<float>
+  - nextDeadline : int
+  + EvolutionManager()
+  + EvolutionManager(deadlines : vector<float>)
+  + update(creature : Creature&, gameTime : float)
+  + determineForm(creature : Creature) : EvolutionForm
+  + {static} computeScore(creature : Creature) : float
+  + forceEvolution(creature : Creature&)
+  + reset()
+  + hasNextDeadline() : bool
+  + getNextDeadline() : float
+  - evolve(creature : Creature&)
+}
+
+Creature *-- "3" Need : hunger, cleanliness,\nhappiness
+Need ..> NeedKind
+Creature o-- "0..*" CreatureState : states
+Creature --> "1" EvolutionStage
+Creature --> "1" EvolutionForm
+Creature ..> StateResolver : refreshStates()
+StateResolver ..> CreatureState : calcule
+EvolutionManager ..> Creature : fait évoluer
+EvolutionManager ..> GameClock : lit le temps\n(via Game)
+
+note right of StateResolver
+  >= 80 : Heureuse, Repue, Propre
+  <= 20 : Triste, Affamée, Sale
+  2 jauges <= 20 : Malade
+  3 jauges <= 20 : Moribonde
+end note
+note bottom of EvolutionManager
+  score = moyenne des 3 jauges
+  >= 65 favorable, < 35 défavorable,
+  sinon neutre. Échéances : 2 min, 5 min.
+end note
+@enduml

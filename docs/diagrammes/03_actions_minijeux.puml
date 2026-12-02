@@ -1,0 +1,105 @@
+@startuml 03_actions_minijeux
+!include style.iuml
+title Actions du joueur et mini-jeux (polymorphisme)
+
+class ActionController {
+  + feed(creature : Creature&)
+  + clean(creature : Creature&)
+  + startPlay() : unique_ptr<MiniGame>
+  + startPlay(kind : MiniGameKind) : unique_ptr<MiniGame>
+  + endPlay(creature : Creature&, result : MiniGameResult)
+  + {static} reward(kind : MiniGameKind, result : MiniGameResult) : int
+  + poke(creature : Creature&) : PokeResult
+}
+
+enum PokeResult <<enum>> {
+  Pet
+  Bite
+}
+
+abstract class MiniGame {
+  + {abstract} handleEvent(event : sf::Event)
+  + {abstract} update(dt : float)
+  + {abstract} draw(window : sf::RenderTarget&)
+  + {abstract} isFinished() : bool
+  + {abstract} getResult() : MiniGameResult
+  + {abstract} getKind() : MiniGameKind
+}
+
+class RockPaperScissors {
+  + {static} TotalRounds : int = 3
+  - playerChoice : Choice
+  - aiChoice : Choice
+  - round : int
+  - playerScore : int
+  - aiScore : int
+  + {static} compare(player : Choice, ai : Choice) : int
+  - play(choice : Choice)
+}
+
+class CatchGame {
+  + {static} Duration : float = 25
+  - score : int
+  - basketX : float
+  - items : vector<Item>
+  + {static} pointsFor(kind : ItemKind) : int
+  + {static} resultForScore(score : int) : MiniGameResult
+  + spawn(kind : ItemKind, x : float, speed : float)
+}
+
+class MemoryGame {
+  + {static} CardCount : int = 12
+  - symbols : array<int, 12>
+  - matched : array<bool, 12>
+  - moves : int
+  - pairsFound : int
+  + {static} resultForMoves(moves : int) : MiniGameResult
+  + flip(index : int) : bool
+}
+
+class EchoGame {
+  + {static} MaxRounds : int = 8
+  - sequence : vector<int>
+  - completed : int
+  + {static} resultForRounds(rounds : int) : MiniGameResult
+  + press(pad : int)
+  - extendSequence()
+}
+
+enum Choice <<enum>> {
+  Rock
+  Paper
+  Scissors
+}
+
+enum MiniGameKind <<enum>> {
+  RockPaperScissors
+  Catch
+  Memory
+  Echo
+}
+
+enum MiniGameResult <<enum>> {
+  Win
+  Draw
+  Lose
+}
+
+class Creature
+
+MiniGame <|-- RockPaperScissors
+MiniGame <|-- CatchGame
+MiniGame <|-- MemoryGame
+MiniGame <|-- EchoGame
+RockPaperScissors --> Choice
+ActionController ..> MiniGame : crée
+ActionController ..> PokeResult
+ActionController ..> Creature : nourrit, lave,\nrécompense
+MiniGame ..> MiniGameKind
+MiniGame ..> MiniGameResult
+
+note bottom of ActionController
+  Nourrir coûte 5 pièces : Game débite
+  le Wallet avant d'appeler feed().
+end note
+@enduml

@@ -20,8 +20,10 @@ void Button::draw(sf::RenderTarget& window) const {
     const float scale = 3.f;
     draw::icon(window, Resources::texture(iconFile), r.left + (r.width - 16.f * scale) / 2.f, r.top + 8.f, scale,
                enabled ? sf::Color::White : sf::Color(255, 255, 255, 120));
-    draw::text(window, label, Resources::FontId::Pixel, 16, enabled ? draw::col::Ink : sf::Color(90, 90, 100),
-               r.left + r.width / 2.f, r.top + r.height - 28.f, draw::Align::Center);
+    unsigned size = 16;   // un libellé trop long (« Nourrir (5) ») est écrit un peu plus petit pour tenir dans le bouton
+    while (size > 10 && draw::textWidth(label, Resources::FontId::Pixel, size) > r.width - 12.f) --size;
+    draw::text(window, label, Resources::FontId::Pixel, size, enabled ? draw::col::Ink : sf::Color(90, 90, 100),
+               r.left + r.width / 2.f, r.top + r.height - 28.f + (16.f - static_cast<float>(size)) / 2.f, draw::Align::Center);
     draw::text(window, "[" + keyHint + "]", Resources::FontId::Text, 22, sf::Color(255, 255, 255, 220),
                r.left + 8.f, r.top + 3.f);
 }

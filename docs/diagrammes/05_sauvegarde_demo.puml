@@ -1,0 +1,75 @@
+@startuml 05_sauvegarde_demo
+!include style.iuml
+title Sauvegarde, paramètres et mode démo
+
+class SaveManager {
+  - directory : path
+  + SaveManager(directory : path = defaultDirectory())
+  + {static} defaultDirectory() : path
+  + saveExists() : bool
+  + save(data : SaveData) : bool
+  + load(data : SaveData&) : bool
+  + erase() : bool
+  + loadSettings() : Settings
+  + saveSettings(settings : Settings) : bool
+  - writeFile(path, text : string) : bool
+  - {static} readFile(path, text : string&) : bool
+}
+
+class SaveData <<struct>> {
+  + coins : int
+  + owned : set<string>
+  + equipped : Equipped
+  + theme : string
+  + hasCreature : bool
+  + name : string
+  + hunger, cleanliness, happiness : float
+  + age, gameTime : float
+  + stage, form, nextDeadline : int
+  + slowLeft, luckyLeft : float
+  + toText() : string
+  + {static} fromText(text : string, out : SaveData&) : bool
+}
+
+class Settings <<struct>> {
+  + fullscreen : bool
+  + vsync : bool
+  + autosave : bool
+  + toText() : string
+  + {static} fromText(text : string) : Settings
+}
+
+class DemoMode {
+  - active : bool
+  + toggle()
+  + isActive() : bool
+  + speedUp(clock : GameClock&)
+  + setGameTime(clock : GameClock&, t : float)
+  + setNeed(creature : Creature&, need : NeedKind, value : float)
+  + triggerEvolution(manager : EvolutionManager&, creature : Creature&)
+  + resetScenario(creature : Creature&, clock : GameClock&)
+  + handleEvent(event, clock, creature, manager, wallet)
+  - shiftTime(clock, creature, delta : float)
+  - adjustNeed(creature, need, delta : float)
+}
+
+class Equipped <<struct>>
+class GameClock
+class Creature
+class EvolutionManager
+class Wallet
+
+SaveManager ..> SaveData : écrit / lit
+SaveManager ..> Settings : écrit / lit
+SaveData *-- "1" Equipped
+DemoMode ..> GameClock : accélère,\nrègle le temps
+DemoMode ..> Creature : règle les jauges
+DemoMode ..> EvolutionManager : force l'évolution
+DemoMode ..> Wallet : touche G : +100
+
+note bottom of SaveData
+  Fichier texte clé=valeur.
+  Le profil (pièces, achats, thème) survit
+  à la mort de la patate.
+end note
+@enduml

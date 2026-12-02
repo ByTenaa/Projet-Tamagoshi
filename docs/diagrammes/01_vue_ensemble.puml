@@ -1,0 +1,68 @@
+@startuml 01_vue_ensemble
+!include style.iuml
+title Cesichi - vue d'ensemble : Game possède tout et fait travailler les modules ensemble
+
+class Game {
+  - screen : Screen
+  - page : MenuPage
+  - shopOpen : bool
+  - sessionActive : bool
+  + run()
+  - handleEvents()
+  - update(realDt : float)
+  - render()
+  - performAction(action : UIAction)
+  - finishMiniGame()
+  - activateShopItem()
+  - saveGame() : bool
+  - loadGame() : bool
+}
+
+package "Modèle et temps" {
+  class Creature
+  class GameClock
+  class EvolutionManager
+}
+package "Actions et mini-jeux" {
+  class ActionController
+  abstract class MiniGame
+}
+package "Pièces et boutique" {
+  class Wallet
+  class Inventory
+  class ActiveBoosts
+  class Shop <<statique>>
+}
+package "Sauvegarde et démo" {
+  class SaveManager
+  class Settings <<struct>>
+  class DemoMode
+}
+package "Affichage" {
+  class UI
+  class MenuScreens
+  class ShopScreen
+}
+
+Game *-- "2" Creature : creature,\nhatchling
+Game *-- "1" GameClock
+Game *-- "1" EvolutionManager
+Game *-- "1" ActionController
+Game *-- "0..1" MiniGame : miniGame\n(unique_ptr)
+Game *-- "1" Wallet
+Game *-- "1" Inventory
+Game *-- "1" ActiveBoosts
+Game *-- "1" SaveManager
+Game *-- "1" Settings
+Game *-- "1" DemoMode
+Game *-- "1" UI
+Game *-- "1" MenuScreens
+Game *-- "1" ShopScreen
+Game ..> Shop : buy() / toggle()
+
+note bottom of Game
+  Les modules ne se connaissent pas entre eux :
+  Game leur passe en paramètre les objets
+  dont ils ont besoin à chaque image.
+end note
+@enduml

@@ -1,0 +1,24 @@
+' Style commun aux diagrammes de séquence de Cesichi
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #4A4060
+skinparam SequenceLifeLineBorderColor #9A8A6A
+skinparam SequenceGroupBorderColor #9A8A6A
+skinparam SequenceGroupHeaderFontColor #5A4A2A
+skinparam SequenceDividerBackgroundColor #F2D9A6
+skinparam participant {
+  BackgroundColor #F2D9A6
+  BorderColor #6B5A3A
+  FontStyle bold
+}
+skinparam actor {
+  BackgroundColor #F2D9A6
+  BorderColor #6B5A3A
+}
+skinparam note {
+  BackgroundColor #FFFDF5
+  BorderColor #B8A888
+}
+autonumber "<b>0"

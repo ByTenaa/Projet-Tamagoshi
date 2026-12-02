@@ -1,0 +1,116 @@
+@startuml 04_pieces_boutique
+!include style.iuml
+title Pièces, boutique et inventaire
+
+class Wallet {
+  - coins : int
+  + Wallet(initialCoins : int = 0)
+  + getCoins() : int
+  + setCoins(value : int)
+  + canAfford(price : int) : bool
+  + add(amount : int)
+  + spend(amount : int) : bool
+}
+
+class Shop <<statique>> {
+  + {static} buy(id : string, wallet : Wallet&, inventory : Inventory&,\n  creature : Creature&, boosts : ActiveBoosts&) : PurchaseResult
+  + {static} toggle(id : string, inventory : Inventory&) : bool
+}
+
+enum PurchaseResult <<enum>> {
+  Ok
+  UnknownItem
+  AlreadyOwned
+  NotEnoughCoins
+  NotNeeded
+}
+
+class Catalog <<statique>> {
+  + {static} all() : vector<ShopItem>
+  + {static} find(id : string) : ShopItem*
+  + {static} byCategory(c : ItemCategory) : vector<ShopItem*>
+  + {static} defaultTheme() : string
+}
+
+class ShopItem <<struct>> {
+  + id : string
+  + name : string
+  + description : string
+  + category : ItemCategory
+  + price : int
+  + slot : AccessorySlot
+  + effect : BoostEffect
+}
+
+enum ItemCategory <<enum>> {
+  Accessory
+  Boost
+  Theme
+}
+
+enum AccessorySlot <<enum>> {
+  Head
+  Face
+  Neck
+}
+
+enum BoostEffect <<enum>> {
+  Feast
+  Bath
+  Party
+  SlowDecay
+  Lucky
+}
+
+class Inventory {
+  - owned : set<string>
+  - theme : string
+  + owns(id : string) : bool
+  + add(id : string)
+  + equip(id : string) : bool
+  + unequip(slot : AccessorySlot)
+  + isEquipped(id : string) : bool
+  + selectTheme(id : string) : bool
+  + reset()
+  + restore(owned, worn : Equipped, theme : string)
+}
+
+class Equipped <<struct>> {
+  + head : string
+  + face : string
+  + neck : string
+  + get(slot : AccessorySlot) : string
+  + set(slot : AccessorySlot, id : string)
+}
+
+class ActiveBoosts {
+  - slowLeft : float
+  - luckyLeft : float
+  + update(gameDt : float)
+  + activate(effect : BoostEffect)
+  + getDecayFactor() : float
+  + getCoinMultiplier() : int
+  + set(slow : float, lucky : float)
+}
+
+class Creature
+
+Catalog *-- "*" ShopItem
+ShopItem --> ItemCategory
+ShopItem --> AccessorySlot
+ShopItem --> BoostEffect
+Inventory *-- "1" Equipped : equipped
+Equipped ..> AccessorySlot
+Shop ..> Catalog : lit
+Shop ..> Wallet : débite
+Shop ..> Inventory : remplit
+Shop ..> ActiveBoosts : active
+Shop ..> Creature : boosts immédiats
+Shop ..> PurchaseResult
+ActiveBoosts ..> BoostEffect
+
+note bottom of Wallet
+  La monnaie sert aussi à nourrir
+  la patate (5 pièces le repas).
+end note
+@enduml

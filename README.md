@@ -1,14 +1,16 @@
 # Cesichi : animal virtuel en C++ / SFML
 
-Un petit monstre à nourrir, nettoyer et amuser. Il grandit en trois stades (Bébé, Ado, Adulte) et sa forme finale dépend de la façon dont tu t'es occupé de lui.
+Une petite **patate** à nourrir, nettoyer et amuser, qui vit dans une **ferme**. Elle grandit en trois stades (Bébé, Ado, Adulte) et sa forme finale (patate dorée, brune ou violacée et germée) dépend de la façon dont tu t'es occupé d'elle.
 
 **Nouveautés de cette version**
 
+- une **patate** à la place du monstre, et une **ferme** comme décor de départ (grange, silo, champ de patates) ;
+- une **nourriture payante** : un repas coûte **5 pièces** (on les gagne dans les mini-jeux) ;
 - un **menu de démarrage** : Continuer, Nouvelle partie, Sauvegarde, Règles (4 pages), Paramètres, Quitter ;
 - un **mode plein écran** (`F11`, ou dans les paramètres), sans déformation ;
 - des **pièces** gagnées en jouant et à chaque évolution, et une **boutique** : 8 accessoires, 5 boosts, 6 décors de fond (on peut **essayer** avant d'acheter) ;
 - **4 mini-jeux** : chifoumi, attrape-pommes, memory, écho ;
-- un monstre **agressif quand il a faim** : il fume, rougit, fait des bonds menaçants et **mord** si on le dérange ;
+- une patate **agressive quand elle a faim** : elle fume, rougit, fait des bonds menaçants et **mord** si on la dérange ;
 - une **sauvegarde** de la partie (automatique ou à la demande) et des réglages.
 
 - Langage : **C++17**
@@ -21,6 +23,8 @@ Un petit monstre à nourrir, nettoyer et amuser. Il grandit en trois stades (Bé
 | [`REGLES_DU_JEU.md`](REGLES_DU_JEU.md) | Le court document de règles demandé (besoins, mini-jeux, états, évolution, pièces, boutique, agressivité, menus, sauvegarde, mode démo) |
 | [`DIAGRAMMES_VS_CODE.md`](DIAGRAMMES_VS_CODE.md) | Correspondance entre tes diagrammes et le code, les écarts assumés, et l'extension |
 | [`docs/SOUTENANCE.md`](docs/SOUTENANCE.md) | Plan des 25 minutes, script de la démo, questions probables |
+| [`docs/GUIDE_DU_CODE.md`](docs/GUIDE_DU_CODE.md) | Les commandes C++ et SFML qui reviennent dans le code, expliquées avec des extraits, et les questions du jury |
+| [`docs/diagrammes/`](docs/diagrammes) | 6 diagrammes de classes UML (un par module) et 2 diagrammes de séquence (clic sur « Nourrir », une image de la boucle), avec leurs sources PlantUML |
 | [`docs/Diagrammes_Cesichi.pdf`](docs/Diagrammes_Cesichi.pdf) | Les 8 diagrammes d'origine |
 | [`docs/extension_classes.png`](docs/extension_classes.png), [`docs/extension_navigation.png`](docs/extension_navigation.png) | Les 2 diagrammes de l'extension : classes ajoutées, navigation entre les écrans |
 
@@ -29,7 +33,8 @@ Un petit monstre à nourrir, nettoyer et amuser. Il grandit en trois stades (Bé
 | | |
 |---|---|
 | ![Menu](docs/captures/01_menu_principal.png) | ![Boutique](docs/captures/10_boutique_accessoires.png) |
-| ![Choix du jeu](docs/captures/04_choix_du_mini_jeu.png) | ![Monstre affamé](docs/captures/14_monstre_agressif.png) |
+| ![Choix du jeu](docs/captures/04_choix_du_mini_jeu.png) | ![Patate affamée](docs/captures/14_monstre_agressif.png) |
+| ![Pas assez de pièces pour nourrir](docs/captures/23_pas_assez_de_pieces.png) | ![Décors de la boutique](docs/captures/12_boutique_decors.png) |
 
 ---
 
@@ -104,16 +109,16 @@ Ils vérifient (sans ouvrir de fenêtre, plus de 2 200 contrôles) les jauges, l
 
 | Touche / souris | Action |
 |---|---|
-| Boutons à la souris, ou `N` / `L` / `J` | **N**ourrir / **L**aver / **J**ouer (choix du mini-jeu) |
+| Boutons à la souris, ou `N` / `L` / `J` | **N**ourrir (5 pièces) / **L**aver / **J**ouer (choix du mini-jeu) |
 | `S` | **Boutique** (la même touche la referme) |
 | `Échap` | Menu de pause ; retour dans les menus ; abandon d'un mini-jeu |
 | **`F11`** | Plein écran / fenêtre, à tout moment |
-| Clic sur le monstre | Câlin, ou **morsure** s'il a faim |
+| Clic sur la patate | Câlin, ou **morsure** si elle a faim |
 | `↑` `↓` `Entrée`, ou la souris | Se déplacer / valider dans les menus et la boutique |
 | `←` `→` | Pages des règles, onglets de la boutique |
 | `C` / `A` / `M` / `E` (choix du jeu) | Chifoumi / Attrape-pommes / Memory / Écho |
 | `P` / `F` / `C` (dans le chifoumi) | **P**ierre / **F**euille / **C**iseaux |
-| `Entrée` | Valider le nom, fermer la fin du mini-jeu, nouveau monstre après un game over |
+| `Entrée` | Valider le nom, fermer la fin du mini-jeu, nouvelle patate après un game over |
 | `F1` ou `Tab` | **Mode démo** (affiche un panneau avec les touches) |
 
 Les touches sont des **lettres, des flèches, `Échap`, F1, F11 et Tab** : aucune touche de chiffre, donc pas de souci avec un clavier AZERTY.
@@ -142,7 +147,7 @@ Deux fichiers texte, dans un dossier propre à chaque système :
 | macOS | `~/Library/Application Support/Cesichi` |
 | Linux | `~/.local/share/Cesichi` (ou `$XDG_DATA_HOME/Cesichi`) |
 
-- `partie.sav` : le monstre, les pièces, les achats, le décor ;
+- `partie.sav` : la patate, les pièces, les achats, le décor ;
 - `reglages.cfg` : plein écran, synchronisation verticale, sauvegarde automatique.
 
 La variable d'environnement **`CESICHI_SAVE_DIR`** remplace ce dossier (utile pour tester sans toucher à sa vraie partie). Pour tout effacer : menu *Sauvegarde → Supprimer*, ou supprime le dossier.
@@ -171,7 +176,8 @@ Cesichi/
 ├── tests/test_logic.cpp    tests de la logique et des menus (sans fenêtre)
 ├── tools/make_assets.py    générateur des images (appelle make_assets_extra.py)
 ├── tools/make_assets_extra.py   décors, accessoires, icônes de la boutique et des menus
-├── docs/                   diagrammes, captures, arbre d'évolution, soutenance
+├── tools/make_evolution_tree.py dessine docs/arbre_evolution.png à partir des images de la patate
+├── docs/                   diagrammes (classes, séquence), captures, arbre d'évolution, guide du code, soutenance
 └── .vscode/                tâches, débogage, réglages
 ```
 
@@ -181,19 +187,19 @@ Cesichi/
 |---|---|
 | `Game` | Possède tout, lance la boucle, route les événements, gère les écrans (menu, nom, jeu, game over), le plein écran et la sauvegarde |
 | `Need` | Une jauge de 0 à 100 (borne, « presque pleine », « presque vide ») |
-| `Creature` | Les 3 besoins, l'âge, le stade et la forme, la liste d'états, les actions |
+| `Creature` | La patate : les 3 besoins, l'âge, le stade et la forme, la liste d'états, les actions |
 | `StateResolver` | Transforme les jauges en liste d'états (Repus, Sale, Malade, En pleine forme…) |
 | `GameClock` | Temps de jeu = temps réel × vitesse |
 | `EvolutionManager` | Surveille les échéances et choisit la forme (score = moyenne des jauges) |
 | `ActionController` | Nourrir, nettoyer, lancer un mini-jeu (au choix) et calculer les pièces gagnées |
 | `MiniGame` | Interface abstraite des mini-jeux |
 | `RockPaperScissors`, `CatchGame`, `MemoryGame`, `EchoGame` | Les 4 mini-jeux : chifoumi, attrape-pommes, memory, écho |
-| `Wallet` | Les pièces : gain, dépense refusée si pas assez |
+| `Wallet` | Les pièces : gain, dépense refusée si pas assez (boutique **et** repas) |
 | `Catalog`, `Shop`, `Inventory` | Les objets à vendre, les achats, ce que le joueur possède et porte |
 | `ActiveBoosts` | Potion de lenteur et trèfle : minuteurs en temps de jeu |
 | `SaveManager`, `SaveData`, `Settings` | Sauvegarde de la partie et des réglages (texte `clé=valeur`) |
 | `MenuList`, `MenuScreens`, `ShopScreen` | Listes de choix, pages de menu, boutique |
-| `Accessories` | Dessine les accessoires et les fait suivre le monstre |
+| `Accessories` | Dessine les accessoires et les fait suivre la patate |
 | `DemoMode` | Les outils de test, sans toucher au code du jeu normal |
 | `UI`, `Button`, `NeedBar`, `Animation`, `CreatureView` | Tout l'affichage |
 
@@ -206,15 +212,17 @@ Deux temps coexistent dans la boucle :
 
 ![Arbre d'évolution](docs/arbre_evolution.png)
 
-![Classes de l'extension](docs/extension_classes.png)
+![Vue d'ensemble des classes](docs/diagrammes/01_vue_ensemble.png)
 
-![Navigation entre les écrans](docs/extension_navigation.png)
+![Séquence : clic sur Nourrir](docs/diagrammes/07_sequence_nourrir.png)
+
+Les autres diagrammes (modèle, mini-jeux, boutique, sauvegarde, affichage, boucle de jeu) sont dans [`docs/diagrammes/`](docs/diagrammes). Les diagrammes de l'extension d'origine restent disponibles : [`extension_classes.png`](docs/extension_classes.png), [`extension_navigation.png`](docs/extension_navigation.png).
 
 ---
 
 ## 5. Régler le jeu
 
-Tout est dans [`src/Config.hpp`](src/Config.hpp) : vitesse de baisse des besoins, gains des actions, dates d'évolution (`EvolutionDeadlines`), seuils 80 / 20 et 65 / 35, vitesses du mode démo, **pièces de départ et gains** (`StartingCoins`, `CoinsWin`, `MiniGameCoinFactor`, `EvolutionCoins…`), **durée des boosts**, **morsure** (`BitePenalty`, `PokeCooldown`) et **intervalle de sauvegarde automatique** (`AutosaveInterval`). Les **prix** sont dans [`src/shop/Catalog.cpp`](src/shop/Catalog.cpp) : une ligne par objet.
+Tout est dans [`src/Config.hpp`](src/Config.hpp) : vitesse de baisse des besoins, gains des actions, dates d'évolution (`EvolutionDeadlines`), seuils 80 / 20 et 65 / 35, vitesses du mode démo, **prix du repas** (`FeedCost`), **pièces de départ et gains** (`StartingCoins`, `CoinsWin`, `MiniGameCoinFactor`, `EvolutionCoins…`), **durée des boosts**, **morsure** (`BitePenalty`, `PokeCooldown`) et **intervalle de sauvegarde automatique** (`AutosaveInterval`). Les **prix** sont dans [`src/shop/Catalog.cpp`](src/shop/Catalog.cpp) : une ligne par objet.
 
 Pour **régénérer les images** (facultatif, elles sont déjà dans `assets/`) :
 
@@ -222,7 +230,9 @@ Pour **régénérer les images** (facultatif, elles sont déjà dans `assets/`) 
 pip install pillow numpy
 python tools/make_assets.py          # ajoute --sheet pour une planche-contact
 ```
-Ce script appelle aussi `tools/make_assets_extra.py` (décors, accessoires, icônes). Pour ajouter un accessoire ou un décor : dessine-le dans ce second fichier, relance le script, puis ajoute **une ligne** dans `Catalog.cpp`.
+Ce script appelle aussi `tools/make_assets_extra.py` (décors, accessoires, icônes). La patate et la ferme sont dessinées dans `make_assets.py` (`draw_creature` et `make_background`). Pour ajouter un accessoire ou un décor : dessine-le dans `make_assets_extra.py`, relance le script, puis ajoute **une ligne** dans `Catalog.cpp`. Après avoir changé la patate, relance aussi `python tools/make_evolution_tree.py` pour mettre à jour l'arbre d'évolution.
+
+Pour **régénérer les diagrammes** : ouvre un fichier `.puml` de `docs/diagrammes/` avec l'extension *PlantUML* de VS Code, ou lance `java -jar plantuml.jar -tpng docs/diagrammes/*.puml`.
 
 ---
 
