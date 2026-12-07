@@ -1,0 +1,183 @@
+@startuml 04_classes_affichage
+' Module view/ : l'affichage SFML ; il lit le modèle sans jamais le modifier.
+!include _style.iuml
+
+title Module « view » : l'affichage (SFML)
+
+package "view" #EEF0FA {
+  class Assets {
+    - folder : path
+    - titleData, textData : vector<char>
+    - titleFont : sf::Font
+    - textFont : sf::Font
+    - textures : map<string, sf::Texture>
+    + {static} findFolder(tried) : optional<path>
+    + Assets(folder)
+    + loadFonts(error : string&) : bool
+    + font(id : FontId) : const sf::Font&
+    + texture(file) : const sf::Texture&
+    + exists(file) : bool
+  }
+
+  enum FontId {
+    Title
+    Text
+  }
+
+  class "draw" as Draw <<namespace>> {
+    + col::Cream, Ink, Border, Gold...
+    + text(target, assets, font, utf8, size, color, x, y, align)
+    + outlinedText(...)
+    + textWidth(...) : float
+    + fitSize(...) : unsigned
+    + wrap(...) : vector<string>
+    + panel(target, rect, fill, border, thickness, shadow)
+    + icon(target, texture, x, y, scale, tint)
+    + dim(target, alpha)
+    + background(target, assets, decor)
+    + clock(seconds) : string
+    + stageName() / formName()
+    + stateName(state, species) : string
+  }
+
+  class "effects" as Effects <<namespace>> {
+    + evolutionRings(target, body, progress)
+    + angerAura(target, body, headY, time)
+    + fangs(target, body)
+    + growl(target, assets, body, headY, time)
+    + thoughtBubble(target, assets, x, headY, time, state)
+    + stateIcon(state) : const char*
+  }
+
+  class UI {
+    - assets : Assets&
+    - bars : vector<NeedBar>
+    - buttons : vector<Button>
+    - particles : vector<Particle>
+    - rng : mt19937
+    - message : string
+    - messageTimer : float
+    + UI(assets)
+    + buttonAt(point) : optional<UIButton>
+    + hover(point)
+    + showMessage(text, duration)
+    + burst(kind, count, around)
+    + update(dt)
+    + draw(target, session, view, demo)
+    - drawBars() / drawInfo() / drawStates()
+    - drawCoins() / drawParticles()
+    - drawDemoPanel() / drawMessage()
+  }
+
+  enum UIButton {
+    Shop
+    Feed
+    Clean
+    Play
+    Menu
+  }
+
+  class Particle <<struct>> {
+    + kind : Apple, Bubble, Heart, Coin
+    + position, velocity : sf::Vector2f
+    + life, maxLife : float
+  }
+
+  class NeedBar {
+    - label : string
+    - iconFile : string
+    - position : sf::Vector2f
+    - color : sf::Color
+    + draw(target, assets, value, time)
+  }
+
+  class Button {
+    - label, iconFile, key : string
+    - rect : sf::FloatRect
+    - color : sf::Color
+    - hovered : bool
+    + contains(point) : bool
+    + setHovered(on)
+    + draw(target, assets)
+  }
+
+  class CreatureView {
+    - assets : Assets&
+    - speciesId : string
+    - animations : map<string, map<string, Animation>>
+    - shown : Animation*
+    - form, current : string
+    - bubble : optional<CreatureState>
+    - aggressive : bool
+    - reaction : string
+    - reactionTimer, flashTimer : float
+    - offsetX, minOffsetX, maxOffsetX : float
+    - lunging : bool
+    - lungeTimer, lungeClock, growlTimer : float
+    + CreatureView(assets)
+    + update(dt, creature, dead)
+    + react(animation)
+    + bite(towardX)
+    + flash()
+    + setWanderRange(min, max, snap)
+    + draw(target)
+    + contains(point) : bool
+    + feet() : sf::Vector2f
+    - load(species)
+    - pick() : Animation*
+    - chooseAnimation(creature, dead) : string
+  }
+
+  class Animation {
+    - frames : vector<const sf::Texture*>
+    - frameTime : float
+    - elapsed : float
+    - index : size_t
+    + update(dt)
+    + reset()
+    + isEmpty() : bool
+    + currentFrame() : const sf::Texture*
+  }
+}
+
+package "model" #EEF7EE {
+  class GameSession
+  class Creature
+  class DemoMode
+}
+
+Assets ..> FontId
+UI o-- Assets
+UI *-- "3" NeedBar
+UI *-- "5" Button
+UI *-- "*" Particle
+UI ..> UIButton
+UI ..> GameSession : lit
+UI ..> DemoMode : lit
+UI ..> CreatureView : la dessine
+UI ..> Draw
+NeedBar ..> Draw
+Button ..> Draw
+CreatureView *-- "*" Animation
+CreatureView ..> Creature : lit
+CreatureView o-- Assets
+CreatureView ..> Effects
+CreatureView ..> Draw
+Effects ..> Assets
+Draw ..> Assets
+
+note bottom of CreatureView
+  Images : assets/creatures/<espèce>/<forme>/<animation>_<n>.png
+  Image absente : « idle » de la même forme, puis la forme « baby ».
+  Priorité des animations : morte > morsure (bond)
+  > réaction (1,3 s) > état dominant > repos.
+  Elle se promène seulement quand elle va bien.
+end note
+
+note right of Assets
+  Cherche le dossier dans CESICHI_ASSETS, ./assets,
+  ../assets puis le dossier du projet (CMake).
+  Image absente : texture vide et message, sans planter.
+end note
+
+@enduml

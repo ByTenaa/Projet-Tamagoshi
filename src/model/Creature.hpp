@@ -1,65 +1,47 @@
-// La créature : son nom, son âge, ses 3 besoins, son stade et sa forme.
-// (énoncé §4, §5, §7, §8 - diagrammes 02, 03, 04)
+// Creature : la créature (espèce, nom, 3 besoins, étape, forme, états) ; ne connaît ni le temps réel ni l'affichage.
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
-#include "actions/MiniGameResult.hpp"
 #include "model/CreatureState.hpp"
-#include "model/Evolution.hpp"
 #include "model/Need.hpp"
+#include "model/Species.hpp"
 
 class Creature {
 public:
-    explicit Creature(std::string name = cfg::DefaultName);
+    explicit Creature(std::string name = cfg::DefaultName, const Species& kind = species::at(0));
 
-    // Le temps passe : les besoins baissent, l'âge augmente, les états sont recalculés.
-    // dt est en SECONDES DE JEU (déjà multiplié par la vitesse du GameClock).
-    // decayFactor : multiplie la vitesse de baisse des besoins (1 = normal ; 0,5 avec la potion de lenteur).
-    // L'âge, lui, avance toujours à la vitesse normale.
-    void update(float dt, float decayFactor = 1.f);
-
-    // Effets des actions du joueur (énoncé §5)
-    void feed();                      // faim +, bonheur un peu +
-    void clean();                     // propreté +
-    void play(MiniGameResult result); // bonheur + (selon le résultat), un peu de faim/propreté -
-
-    // Appelée par l'EvolutionManager (énoncé §8)
-    // On dérange la créature (clic dessus). Si elle a faim, elle MORD : le bonheur baisse. Renvoie true si elle a mordu.
-    bool provoke();
+    void update(float gameDt);                       // les besoins baissent, les états sont recalculés
+    void changeNeed(NeedKind kind, float delta);
+    void setNeed(NeedKind kind, float value);
+    float getNeed(NeedKind kind) const;
     void evolveTo(EvolutionStage newStage, EvolutionForm newForm);
 
-    // --- Accesseurs --------------------------------------------------------
     const std::string& getName() const { return name; }
-    float getAge() const { return age; }
-    void setAge(float seconds) { age = seconds; }      // utilisé par le mode démo
+    const Species& getSpecies() const { return *speciesData; }
     EvolutionStage getStage() const { return stage; }
     EvolutionForm getForm() const { return form; }
     const std::vector<CreatureState>& getStates() const { return states; }
-    bool hasState(CreatureState s) const;
+    bool hasState(CreatureState state) const;
 
-    const Need& getHunger() const { return hunger; }
-    const Need& getCleanliness() const { return cleanliness; }
-    const Need& getHappiness() const { return happiness; }
-    const Need& getNeed(NeedKind kind) const;
-    Need& getNeed(NeedKind kind);                      // non-const : le mode démo règle les jauges
-    Need& getHunger() { return hunger; }
-    Need& getCleanliness() { return cleanliness; }
-    Need& getHappiness() { return happiness; }
-
-    // BONUS (hors diagramme) : la créature meurt si les 3 jauges sont à 0.
-    bool isDead() const;
+    // L'état le plus important : Moribonde > Malade > le plus bas des besoins vides > les états positifs
+    std::optional<CreatureState> dominantState() const;
+    bool isAggressive() const;   // affamée, mais pas encore malade ou moribonde
+    bool isDead() const;         // les 3 besoins à 0
 
 private:
-    void refreshStates();             // states = StateResolver::resolve(*this)
+    Need& need(NeedKind kind);
+    const Need& need(NeedKind kind) const;
+    void refreshStates();
 
+    const Species* speciesData;   // pointe dans le catalogue cfg::AllSpecies (ou une espèce de test)
     std::string name;
     Need hunger;
     Need cleanliness;
     Need happiness;
-    float age;                        // en secondes de jeu
-    EvolutionStage stage;
-    EvolutionForm form;
+    EvolutionStage stage = EvolutionStage::Baby;
+    EvolutionForm form = EvolutionForm::Neutral;
     std::vector<CreatureState> states;
 };

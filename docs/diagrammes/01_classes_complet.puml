@@ -1,0 +1,452 @@
+@startuml 01_classes_complet
+' Cesichi : diagramme de classes complet (le code tel qu'il est). Types C++ abrégés : voir la légende.
+!include _style.iuml
+
+title Cesichi : diagramme de classes complet
+
+' ==============================================================================================
+package "app : la boucle de jeu et la fenêtre" as app #FDF1E6 {
+  class Game {
+    - saves : SaveManager
+    - scenario : Scenario
+    - session : GameSession
+    - demo : DemoMode
+    - window : GameWindow
+    - screens : ScreenStack
+    - context : Context
+    - autosaveTimer : float
+    + run()
+    - handleEvents() / handle(event)
+    - update(realDt) / render()
+  }
+
+  class GameWindow {
+    - window : sf::RenderWindow
+    - view : sf::View
+    - fullscreen : bool
+    + isOpen() / pollEvent(event)
+    + prepare(event) : bool
+    + beginFrame() : sf::RenderTarget&
+    + capture(file) / endFrame() / close()
+    - updateView() / toLogical(x, y)
+  }
+
+  class Scenario {
+    - steps : vector<Step>
+    + {static} load(file, error) : Scenario
+    + isActive() : bool
+    + advance(realDt)
+    + takeDue() : vector<Step>
+  }
+}
+
+' ==============================================================================================
+package "screens : chaque écran lit le clavier et la souris, et se dessine" as screens #F5EEF8 {
+  class Context {
+    + assets : Assets&
+    + session : GameSession&
+    + demo : DemoMode&
+    + screens : ScreenStack&
+    - notice : string
+    + save() / quit()
+    + notify(message) / takeNotice() : string
+  }
+
+  class ScreenStack {
+    - screens : vector<unique_ptr<Screen>>
+    - changes : vector<Change>
+    + push(screen) / pop() / popAbove(screen)
+    + replaceAll(screen)
+    + applyChanges()
+    + timeRuns() : bool
+    + handleEvent(event) / update(realDt) / draw(target)
+  }
+
+  abstract class Screen {
+    # ctx : Context&
+    + {abstract} handleEvent(event)
+    + {abstract} update(realDt)
+    + {abstract} draw(target)
+    + letsTimeRun() : bool
+    + isOverlay() : bool
+  }
+
+  class MiniGameEntry <<struct>> {
+    + label : string
+    + key : char
+    + create : function<unique_ptr<Screen>(Context&)>
+  }
+  note bottom of MiniGameEntry : miniGames() : la liste des mini-jeux\n(une ligne dans MiniGames.cpp par jeu)
+
+  class MenuScreen {
+    - style : Style
+    - title : string
+    - lines : vector<string>
+    - options : vector<MenuOption>
+    - selected : size_t
+    - onEscape : function<void()>
+    + {static} mainMenu(ctx)
+    + {static} pauseMenu(ctx)
+    + {static} confirmNewGame(ctx)
+    + {static} chooseMiniGame(ctx)
+    + {static} gameOver(ctx)
+  }
+
+  class MenuOption <<struct>> {
+    + label : string
+    + action : function<void()>
+    + enabled : bool
+    + shortcut : sf::Keyboard::Key
+  }
+
+  class NameScreen {
+    - fullReset : bool
+    - name : sf::String
+    - speciesIndex : size_t
+    - hatchling : Creature
+    - view : CreatureView
+    - changeSpecies(delta)
+    - chosen() : const Species&
+    - start()
+  }
+
+  class PlayScreen {
+    - ui : UI
+    - view : CreatureView
+    + letsTimeRun() : bool
+    - onKey(key) / onDemoKey(key)
+    - onClick(point)
+    - doAction(button : UIButton)
+    - onEvent(event : GameEvent)
+  }
+
+  class RulesScreen {
+    - pages : vector<Page>
+    - page : int
+  }
+
+  class ShopScreen {
+    - selected : size_t
+    - message : string
+    - view : CreatureView
+    - buySelected()
+  }
+
+  abstract class MiniGameScreen {
+    + letsTimeRun() : bool
+    + isOverlay() : bool
+    # {abstract} miniGame() : MiniGame&
+    # {abstract} handleGameEvent(event)
+    # {abstract} drawGame(target)
+    # {abstract} statLine() : string
+    - finish()
+  }
+
+  class RpsScreen {
+    - rps : RockPaperScissors
+  }
+
+  class MemoryScreen {
+    - memory : MemoryGame
+    - cursor : int
+  }
+}
+
+' ==============================================================================================
+package "view : SFML, lit le modèle sans le modifier" as view #EEF0FA {
+  class Assets {
+    - textures : map<string, sf::Texture>
+    + {static} findFolder(tried) : optional<path>
+    + loadFonts(error) : bool
+    + font(id : FontId) : const sf::Font&
+    + texture(file) : const sf::Texture&
+    + exists(file) : bool
+  }
+
+  class "draw" as Draw <<namespace>> {
+    + text() / outlinedText() / textWidth()
+    + fitSize() / wrap()
+    + panel() / icon() / dim() / background()
+    + clock() / stageName() / formName()
+    + stateName(state, species)
+  }
+
+  class "effects" as Effects <<namespace>> {
+    + evolutionRings() / angerAura()
+    + fangs() / growl()
+    + thoughtBubble() / stateIcon(state)
+  }
+
+  class UI {
+    - bars : vector<NeedBar>
+    - buttons : vector<Button>
+    - particles : vector<Particle>
+    - message : string
+    + buttonAt(point) : optional<UIButton>
+    + hover(point)
+    + showMessage(text)
+    + burst(kind, count, around)
+    + update(dt)
+    + draw(target, session, view, demo)
+  }
+
+  class NeedBar {
+    + draw(target, assets, value, time)
+  }
+
+  class Button {
+    + contains(point) : bool
+    + setHovered(on)
+    + draw(target, assets)
+  }
+
+  class CreatureView {
+    - assets : Assets&
+    - speciesId : string
+    - animations : map<forme, map<nom, Animation>>
+    - reactionTimer, flashTimer, lungeTimer...
+    + update(dt, creature, dead)
+    + react(animation) / bite(towardX) / flash()
+    + setWanderRange(min, max, snap)
+    + draw(target)
+    + contains(point) : bool
+    - load(species)
+    - pick() : Animation*
+  }
+
+  class Animation {
+    - frames : vector<const sf::Texture*>
+    + update(dt) / reset()
+    + currentFrame() : const sf::Texture*
+  }
+}
+
+' ==============================================================================================
+package "model : les règles du jeu, en C++ pur (sans SFML), testé sans fenêtre" as model #EEF7EE {
+  class GameSession {
+    - creature : Creature
+    - clock : GameClock
+    - evolution : EvolutionManager
+    - actions : ActionController
+    - shop : Shop
+    - coins : int
+    - events : vector<GameEvent>
+    - alive, wasAggressive, immortal : bool
+    + newGame(name, species)
+    + adoptNewPet(name, species)
+    + hasPet() : bool
+    + feed() : bool
+    + clean()
+    + poke() : PokeResult
+    + finishMiniGame(game) : int
+    + buy(itemId) : PurchaseResult
+    + update(realDt)
+    + takeEvents() : vector<GameEvent>
+    + timeToEvolution() : optional<float>
+    + toSaveData() : SaveData
+    + loadSaveData(data)
+  }
+
+  class GameEvent <<struct>> {
+    + type : Evolved, BecameAggressive, Died
+    + coins : int
+  }
+
+  class DemoMode {
+    - active : bool
+    + toggle(session) / speedUp(session)
+    + shiftTime(session, s) / changeNeed(...)
+    + setAllNeeds(...) / forceEvolution(session)
+    + reset(session) / addCoins(session, n)
+  }
+
+  class SaveData <<struct>> {
+    pièces, décors, espèce, nom, jauges,
+    âge, étape, forme
+  }
+
+  class Species <<struct>> {
+    + id, name : const char*
+    + feminine : bool
+    + hungerDecay, cleanlinessDecay,
+      happinessDecay : float
+    + description : const char*
+  }
+  note bottom of Species : cfg::AllSpecies (Config.hpp) : une ligne par créature.\nspecies:: : at(), byId(), agree(), pronoun()
+
+  class Creature {
+    - speciesData : const Species*
+    - name : string
+    - hunger, cleanliness, happiness : Need
+    - stage : EvolutionStage
+    - form : EvolutionForm
+    - states : vector<CreatureState>
+    + getSpecies() : const Species&
+    + update(gameDt)
+    + changeNeed(kind, delta) / setNeed(...)
+    + evolveTo(stage, form)
+    + dominantState() : optional<CreatureState>
+    + isAggressive() : bool
+    + isDead() : bool
+  }
+
+  class Need {
+    - value : float
+    - decayPerSecond : float
+    + change(delta) / decay(gameDt)
+    + isAlmostFull() / isAlmostEmpty() : bool
+  }
+
+  class StateResolver <<utility>> {
+    + {static} resolve(h, c, hap) : vector<CreatureState>
+  }
+
+  class GameClock {
+    - gameTime : float
+    - scale : float
+    + advance(realDt) : float
+  }
+
+  class EvolutionManager {
+    - deadlines : vector<float>
+    + update(creature, gameTime) : bool
+    + force(creature) : bool
+    + timeUntilNext(creature, gameTime) : optional<float>
+    + {static} chooseForm(creature) : EvolutionForm
+  }
+
+  class ActionController {
+    - pokeCooldown : float
+    + feed(c) / clean(c) / endPlay(c, result)
+    + poke(c) : PokeResult
+  }
+
+  interface MiniGame {
+    + {abstract} update(dt)
+    + {abstract} isOver() : bool
+    + {abstract} result() : MiniGameResult
+    + {abstract} coinFactor() : float
+  }
+
+  class RockPaperScissors {
+    - rng : mt19937
+    + play(hand : Hand) : bool
+    + isRevealing() : bool
+    + {static} judge(player, pet) : MiniGameResult
+  }
+
+  class MemoryGame {
+    - cards : vector<MemoryCard>
+    - moves : int
+    + flip(index) : bool
+    + {static} resultFor(moves) : MiniGameResult
+  }
+
+  class Shop {
+    - items : vector<ShopItem>
+    - ownedDecors : vector<string>
+    - decor : string
+    + buy(itemId, coins&, creature&) : PurchaseResult
+    + owns(decorId) : bool
+    + restore(owned, decor) / reset()
+  }
+
+  class ShopItem <<struct>> {
+    id, name, price, isDecor, need, gain
+  }
+}
+
+' ==============================================================================================
+package "save : un fichier texte (sans SFML)" as save #EEF2F7 {
+  class SaveManager {
+    - folder : path
+    + save(data) : bool
+    + load() : optional<SaveData>
+    + {static} defaultFolder() : path
+    + {static} toText(data) / fromText(text)
+  }
+}
+
+' ==============================================================================================
+Game *-- GameSession
+Game *-- DemoMode
+Game *-- SaveManager
+Game *-- Scenario
+Game *-- GameWindow
+Game *-- ScreenStack
+Game *-- Context
+GameWindow o-- Assets
+
+ScreenStack *-- "*" Screen : pile d'écrans
+Screen o-- Context
+Context o-- ScreenStack : ouvrir / fermer\ndes écrans
+Context o-- GameSession
+Context o-- DemoMode
+Context o-- Assets
+Context o-- SaveManager : save()
+MenuScreen ..> MiniGameEntry : chooseMiniGame()
+NameScreen ..> Species : choix de l'espèce
+
+Screen <|-- MenuScreen
+Screen <|-- NameScreen
+Screen <|-- PlayScreen
+Screen <|-- RulesScreen
+Screen <|-- ShopScreen
+Screen <|-- MiniGameScreen
+MiniGameScreen <|-- RpsScreen
+MiniGameScreen <|-- MemoryScreen
+MenuScreen *-- "*" MenuOption
+
+PlayScreen *-- UI
+PlayScreen *-- CreatureView
+PlayScreen ..> GameSession : feed(), clean(), poke(), takeEvents()
+PlayScreen ..> DemoMode : touches du mode démo
+ShopScreen ..> GameSession : buy()
+MiniGameScreen ..> GameSession : finishMiniGame()
+RpsScreen *-- RockPaperScissors
+MemoryScreen *-- MemoryGame
+
+UI *-- "3" NeedBar
+UI *-- "5" Button
+UI ..> GameSession : lit
+UI ..> Draw
+CreatureView *-- "*" Animation
+CreatureView ..> Creature : lit
+CreatureView ..> Effects
+CreatureView o-- Assets : images de l'espèce
+Draw ..> Assets
+
+GameSession *-- Creature
+GameSession *-- GameClock
+GameSession *-- EvolutionManager
+GameSession *-- ActionController
+GameSession *-- Shop
+GameSession *-- "*" GameEvent
+GameSession ..> MiniGame : résultat et facteur
+GameSession ..> SaveData : toSaveData() / loadSaveData()
+DemoMode ..> GameSession : friend
+
+Creature *-- "3" Need
+Creature o-- Species : vitesses des besoins
+Creature ..> StateResolver
+EvolutionManager ..> Creature
+ActionController ..> Creature
+MiniGame <|.. RockPaperScissors
+MiniGame <|.. MemoryGame
+Shop *-- "*" ShopItem
+Shop ..> Creature : boosts
+
+SaveManager ..> SaveData : écrit / relit
+
+legend right
+  <b>Lecture</b>
+  A *-- B : A possède B
+  A o-- B : A utilise B sans le posséder
+  A <|-- B : B hérite de A ; A <|.. B : B implémente A
+  A ..> B : A utilise ou lit B
+  Types abrégés : string, vector, map, optional, function, unique_ptr = std:: ;
+  path = std::filesystem::path. Les énumérations sont dans le diagramme du modèle.
+  Toutes les valeurs (seuils, prix, durées) sont dans Config.hpp.
+endlegend
+
+@enduml

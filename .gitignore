@@ -1,9 +1,17 @@
+# Dossiers de compilation
 build/
+build-*/
 out/
-.cache/
-*.o
-*.obj
-*.exe
-*.zip
+cmake-build-*/
+
+# Fichiers générés par les éditeurs
+.vs/
+*.user
 compile_commands.json
+
+# Sauvegardes de test lancées depuis le dossier du projet
+*.sav
+*.sav.tmp
+
+# Python (tools/)
 __pycache__/

@@ -1,0 +1,80 @@
+@startuml 07_activite_partie
+' Le déroulement d'une partie, du lancement à la fermeture.
+!include _style.iuml
+
+title Activité : une partie de Cesichi
+
+start
+:Lancer le jeu;
+if (Dossier assets trouvé et polices lisibles ?) then (non)
+  :Message clair :\nchemins essayés;
+  stop
+endif
+:Relire partie.sav\n(fichier abîmé : valeurs par défaut);
+:Menu principal;
+
+repeat
+  if (Choix du joueur) then (Nouvelle partie)
+    if (Une créature vivante existe ?) then (oui)
+      if (« Écraser la partie ? ») then (Non)
+        :Retour au menu;
+        detach
+      else (Oui)
+        :Pièces et décors\nremis à zéro à la validation;
+      endif
+    endif
+    :Choisir l'espèce (s'il y en a plusieurs)\net taper le nom (vide = « Cesichi »);
+    :Sauvegarder;
+  else (Continuer)
+    :Reprendre la créature sauvegardée;
+  endif
+
+  repeat
+    :Lire clavier et souris;
+    switch (Action)
+    case (Nourrir)
+      if (5 pièces ou plus ?) then (oui)
+        :Faim +30, Bonheur +4, pièces -5;
+      else (non)
+        :« Pas assez de pièces ! »;
+      endif
+    case (Nettoyer)
+      :Propreté +35;
+    case (Jouer)
+      :Choisir Chifoumi ou Memory;
+      :Jouer (le temps continue);
+      if (Abandon avec Échap ?) then (oui)
+        :Ni gain, ni perte;
+      else (non)
+        :Bonheur +35 / +22 / +12,\nFaim -6, Propreté -8,\npièces x facteur;
+        :Sauvegarder;
+      endif
+    case (Boutique)
+      :Acheter un boost ou un décor\n(le temps est arrêté);
+    case (Clic sur la créature)
+      if (Agressive ?) then (oui)
+        :Elle mord : Bonheur -4;
+      else (non)
+        :Câlin;
+      endif
+    case (Échap)
+      :Pause : Reprendre, Règles,\nMenu principal ou Quitter;
+    endswitch
+    :Le temps de jeu passe :\nles jauges baissent;
+    if (Échéance d'évolution atteinte ?) then (oui)
+      :Évoluer (forme selon la moyenne)\net gagner 40 / 25 / 10 pièces;
+      :Sauvegarder;
+    endif
+    if (Elle devient affamée ?) then (oui)
+      :Elle devient agressive;
+    endif
+  repeat while (Les 3 jauges à 0 ?) is (non)
+  -> oui;
+  :GAME OVER\n(pièces et décors gardés);
+  :Sauvegarder;
+repeat while (Entrée : nouvelle créature ?) is (oui)
+-> non : menu, puis Quitter;
+:Sauvegarder une dernière fois;
+stop
+
+@enduml

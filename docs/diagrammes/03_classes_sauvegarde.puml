@@ -1,0 +1,77 @@
+@startuml 03_classes_sauvegarde
+' Module save/ : la sauvegarde sur le disque, sans SFML.
+!include _style.iuml
+
+title Module « save » : la sauvegarde (fichier texte clé=valeur)
+
+package "save" #EEF2F7 {
+  class SaveManager {
+    - folder : path
+    + SaveManager(folder = defaultFolder())
+    + save(data : const SaveData&) : bool
+    + load() : optional<SaveData>
+    + exists() : bool
+    + getFile() : path
+    + {static} defaultFolder() : path
+    + {static} toText(data) : string
+    + {static} fromText(text) : SaveData
+  }
+}
+
+package "model" #EEF7EE {
+  class SaveData <<struct>> {
+    + coins : int
+    + ownedDecors : vector<string>
+    + decor : string
+    + hasPet : bool
+    + species : string
+    + name : string
+    + hunger : float
+    + cleanliness : float
+    + happiness : float
+    + gameTime : float
+    + stage : EvolutionStage
+    + form : EvolutionForm
+  }
+
+  class GameSession {
+    + toSaveData() : SaveData
+    + loadSaveData(data)
+  }
+}
+
+package "app" #FDF1E6 {
+  class Game
+}
+
+package "screens" #F5EEF8 {
+  class Context {
+    + save()
+  }
+}
+
+SaveManager ..> SaveData : écrit / relit
+GameSession ..> SaveData : produit / applique
+Game *-- SaveManager
+Game *-- Context
+Context o-- SaveManager : save() : saves.save(session.toSaveData())
+Context o-- GameSession
+
+note right of SaveManager
+  Dossier : CESICHI_SAVE_DIR s'il existe, sinon
+  %APPDATA%\Cesichi (Windows),
+  ~/Library/Application Support/Cesichi (macOS),
+  $XDG_DATA_HOME/Cesichi ou ~/.local/share/Cesichi (Linux).
+  Écriture dans partie.sav.tmp puis renommage :
+  jamais de fichier à moitié écrit.
+  Ligne illisible : valeur par défaut, sans planter.
+  Espèce inconnue : l'espèce par défaut.
+end note
+
+note bottom of Game
+  Sauvegarde automatique : au lancement d'une partie,
+  à chaque évolution, achat, fin de mini-jeu, retour au menu,
+  à la mort, à la fermeture, et toutes les 20 s.
+end note
+
+@enduml

@@ -1,0 +1,357 @@
+@startuml 02_classes_modele
+' Module model/ : les règles du jeu, sans SFML (tout est testé par tests/).
+!include _style.iuml
+
+title Module « model » : les règles du jeu (C++ pur, sans SFML)
+
+package "la partie" #EEF7EE {
+  class GameSession {
+    - creature : Creature
+    - clock : GameClock
+    - evolution : EvolutionManager
+    - actions : ActionController
+    - shop : Shop
+    - coins : int
+    - events : vector<GameEvent>
+    - alive : bool
+    - wasAggressive : bool
+    - immortal : bool
+    + newGame(name, species)
+    + adoptNewPet(name, species)
+    + hasPet() : bool
+    + feed() : bool
+    + clean()
+    + poke() : PokeResult
+    + finishMiniGame(game : const MiniGame&) : int
+    + buy(itemId) : PurchaseResult
+    + update(realDt)
+    + takeEvents() : vector<GameEvent>
+    + getCreature() : const Creature&
+    + getCoins() : int
+    + getShop() : const Shop&
+    + getAge() : float
+    + getTimeScale() : float
+    + timeToEvolution() : optional<float>
+    + {static} coinsFor(result, factor) : int
+    + toSaveData() : SaveData
+    + loadSaveData(data : const SaveData&)
+    - rewardEvolution()
+    - checkAggressionAndDeath()
+  }
+
+  class GameEvent <<struct>> {
+    + type : Type
+    + coins : int
+  }
+  enum "GameEvent::Type" as GameEventType {
+    Evolved
+    BecameAggressive
+    Died
+  }
+
+  class DemoMode {
+    - active : bool
+    + toggle(session)
+    + isActive() : bool
+    + speedUp(session)
+    + shiftTime(session, seconds)
+    + changeNeed(session, kind, delta)
+    + setAllNeeds(session, value)
+    + forceEvolution(session)
+    + reset(session)
+    + addCoins(session, delta)
+  }
+
+  class SaveData <<struct>> {
+    + coins : int
+    + ownedDecors : vector<string>
+    + decor : string
+    + hasPet : bool
+    + species : string
+    + name : string
+    + hunger : float
+    + cleanliness : float
+    + happiness : float
+    + gameTime : float
+    + stage : EvolutionStage
+    + form : EvolutionForm
+  }
+}
+
+package "la créature" #EEF7EE {
+  class Species <<struct>> {
+    + id : const char*
+    + name : const char*
+    + feminine : bool
+    + hungerDecay : float
+    + cleanlinessDecay : float
+    + happinessDecay : float
+    + description : const char*
+  }
+
+  class "species" as SpeciesFns <<namespace>> {
+    + count() : size_t
+    + at(index) : const Species&
+    + byId(id) : const Species&
+    + indexOf(species) : size_t
+    + agree(species, masc, fem) : const char*
+    + pronoun(species) : const char*
+    + capitalized(text) : string
+  }
+
+  class Creature {
+    - speciesData : const Species*
+    - name : string
+    - hunger : Need
+    - cleanliness : Need
+    - happiness : Need
+    - stage : EvolutionStage
+    - form : EvolutionForm
+    - states : vector<CreatureState>
+    + Creature(name, species)
+    + getSpecies() : const Species&
+    + update(gameDt)
+    + changeNeed(kind, delta)
+    + setNeed(kind, value)
+    + getNeed(kind) : float
+    + evolveTo(stage, form)
+    + getStates() : const vector<CreatureState>&
+    + hasState(state) : bool
+    + dominantState() : optional<CreatureState>
+    + isAggressive() : bool
+    + isDead() : bool
+    - refreshStates()
+  }
+
+  class Need {
+    - value : float
+    - decayPerSecond : float
+    + Need(decayPerSecond, value)
+    + change(delta)
+    + setValue(value)
+    + decay(gameDt)
+    + getValue() : float
+    + isAlmostFull() : bool
+    + isAlmostEmpty() : bool
+  }
+
+  enum NeedKind {
+    Hunger
+    Cleanliness
+    Happiness
+  }
+
+  class StateResolver <<utility>> {
+    + {static} resolve(hunger, cleanliness, happiness) : vector<CreatureState>
+  }
+
+  enum CreatureState {
+    Full
+    Clean
+    Happy
+    Hungry
+    Dirty
+    Sad
+    Thriving
+    Sick
+    Dying
+  }
+
+  enum EvolutionStage {
+    Baby
+    Teen
+    Adult
+  }
+
+  enum EvolutionForm {
+    Neutral
+    Favorable
+    Unfavorable
+  }
+}
+
+package "le temps" #EEF7EE {
+  class GameClock {
+    - gameTime : float
+    - scale : float
+    + advance(realDt) : float
+    + getGameTime() : float
+    + setGameTime(seconds)
+    + getScale() : float
+    + setScale(scale)
+  }
+
+  class EvolutionManager {
+    - deadlines : vector<float>
+    + EvolutionManager(deadlines)
+    + update(creature, gameTime) : bool
+    + force(creature) : bool
+    + timeUntilNext(creature, gameTime) : optional<float>
+    + {static} chooseForm(creature) : EvolutionForm
+  }
+}
+
+package "actions et mini-jeux" #EEF7EE {
+  class ActionController {
+    - pokeCooldown : float
+    + feed(creature)
+    + clean(creature)
+    + endPlay(creature, result)
+    + poke(creature) : PokeResult
+    + update(realDt)
+  }
+
+  enum PokeResult {
+    Hug
+    Bite
+    Ignored
+  }
+
+  interface MiniGame {
+    + {abstract} update(dt)
+    + {abstract} isOver() : bool
+    + {abstract} result() : MiniGameResult
+    + {abstract} coinFactor() : float
+  }
+
+  enum MiniGameResult {
+    Win
+    Draw
+    Lose
+  }
+
+  class RockPaperScissors {
+    - rng : mt19937
+    - roundsPlayed : int
+    - playerScore : int
+    - petScore : int
+    - revealTimer : float
+    - playerHand, petHand : optional<Hand>
+    - lastRound : MiniGameResult
+    + RockPaperScissors(seed)
+    + play(hand) : bool
+    + isRevealing() : bool
+    + getRound() : int
+    + {static} judge(player, pet) : MiniGameResult
+  }
+
+  enum Hand {
+    Rock
+    Paper
+    Scissors
+  }
+
+  class MemoryGame {
+    - cards : vector<MemoryCard>
+    - first, second : optional<size_t>
+    - mismatchTimer : float
+    - endTimer : float
+    - moves : int
+    + MemoryGame(seed)
+    + flip(index) : bool
+    + getCards() : const vector<MemoryCard>&
+    + getMoves() : int
+    + allMatched() : bool
+    + {static} resultFor(moves) : MiniGameResult
+  }
+
+  class MemoryCard <<struct>> {
+    + symbol : int
+    + faceUp : bool
+    + matched : bool
+  }
+}
+
+package "la boutique" #EEF7EE {
+  class Shop {
+    - items : vector<ShopItem>
+    - ownedDecors : vector<string>
+    - decor : string
+    + buy(itemId, coins : int&, creature : Creature&) : PurchaseResult
+    + getItems() : const vector<ShopItem>&
+    + find(itemId) : const ShopItem*
+    + owns(decorId) : bool
+    + getDecor() : const string&
+    + restore(owned, decor)
+    + reset()
+  }
+
+  class ShopItem <<struct>> {
+    + id : string
+    + name : string
+    + price : int
+    + isDecor : bool
+    + need : NeedKind
+    + gain : float
+  }
+
+  enum PurchaseResult {
+    Bought
+    DecorApplied
+    Useless
+    NotEnoughCoins
+    Unknown
+  }
+}
+
+GameSession *-- Creature
+GameSession *-- GameClock
+GameSession *-- EvolutionManager
+GameSession *-- ActionController
+GameSession *-- Shop
+GameSession *-- "*" GameEvent
+GameSession ..> MiniGame
+GameSession ..> SaveData
+GameEvent *-- GameEventType
+DemoMode ..> GameSession : friend
+
+Creature *-- "3" Need
+Creature o-- Species : vitesses des besoins
+SpeciesFns ..> Species : catalogue cfg::AllSpecies
+Creature ..> StateResolver
+Creature ..> CreatureState
+Creature ..> EvolutionStage
+Creature ..> EvolutionForm
+Need ..> NeedKind
+
+EvolutionManager ..> Creature : fait évoluer
+ActionController ..> Creature
+ActionController ..> PokeResult
+MiniGame <|.. RockPaperScissors
+MiniGame <|.. MemoryGame
+MiniGame ..> MiniGameResult
+RockPaperScissors ..> Hand
+MemoryGame *-- "12" MemoryCard
+
+Shop *-- "9" ShopItem
+Shop ..> PurchaseResult
+Shop ..> Creature : boosts
+
+note top of GameSession
+  La seule porte d'entrée des écrans vers les règles.
+  Une action répond tout de suite (feed() renvoie false
+  s'il manque des pièces). Ce qui arrive tout seul
+  (évolution, agressivité, mort) part dans une file
+  que PlayScreen vide avec takeEvents().
+end note
+
+note bottom of EvolutionManager
+  L'échéance suivante se déduit de l'étape :
+  bébé -> 120 s, ado -> 300 s, adulte -> aucune.
+  Revenir en arrière (mode démo) n'annule rien.
+end note
+
+note bottom of Species
+  Le catalogue est cfg::AllSpecies (Config.hpp) :
+  une ligne par créature, la première par défaut.
+  Une espèce inconnue à la lecture d'une sauvegarde
+  donne celle par défaut.
+end note
+
+note bottom of DemoMode
+  Seule classe « friend » de GameSession :
+  l'outil de démonstration est à part,
+  mais il peut régler le temps et les jauges.
+end note
+
+@enduml

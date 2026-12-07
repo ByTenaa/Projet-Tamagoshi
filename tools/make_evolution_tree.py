@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Dessine docs/arbre_evolution.png à partir des sprites déjà générés (assets/creature/*/idle_0.png).
+Dessine docs/arbre_evolution.png à partir des sprites déjà générés (assets/creatures/potato/*/idle_0.png).
 
     python tools/make_evolution_tree.py      (après tools/make_assets.py)
 """
@@ -30,7 +30,7 @@ SMALL = font("VT323-Regular.ttf", 23)
 
 
 def sprite(key):
-    im = Image.open(os.path.join(ASSETS, "creature", key, "idle_0.png")).convert("RGBA")
+    im = Image.open(os.path.join(ASSETS, "creatures", "potato", key, "idle_0.png")).convert("RGBA")
     im = im.crop(im.getbbox())
     return im.resize((int(im.width * SPRITE), int(im.height * SPRITE)), Image.NEAREST)
 

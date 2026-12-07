@@ -1,0 +1,76 @@
+@startuml 06_sequence_nourrir
+' Ce qui se passe quand le joueur clique sur le bouton « Nourrir (5) ».
+!include _style.iuml
+skinparam ParticipantPadding 12
+skinparam BoxPadding 8
+autonumber
+
+title Séquence : clic sur « Nourrir (5) »
+
+actor Joueur
+box "app" #FDF1E6
+  participant Game
+  participant GameWindow
+end box
+box "screens" #F5EEF8
+  participant ScreenStack
+  participant PlayScreen
+end box
+box "view" #EEF0FA
+  participant UI
+  participant CreatureView
+end box
+box "model" #EEF7EE
+  participant GameSession
+  participant ActionController
+  participant Creature
+  participant StateResolver
+end box
+
+Joueur -> Game : clic gauche (sf::Event)
+Game -> GameWindow : prepare(event)
+GameWindow --> Game : true\n(souris ramenée dans l'image 960 x 600)
+Game -> ScreenStack : handleEvent(event)
+ScreenStack -> PlayScreen : handleEvent(event)\n(seul l'écran du dessus)
+PlayScreen -> PlayScreen : onClick(point)
+PlayScreen -> UI : buttonAt(point)
+UI --> PlayScreen : UIButton::Feed
+PlayScreen -> PlayScreen : doAction(Feed)
+PlayScreen -> GameSession : ctx.session.feed()
+
+alt au moins 5 pièces
+  GameSession -> GameSession : coins -= 5
+  GameSession -> ActionController : feed(creature)
+  ActionController -> Creature : changeNeed(Hunger, +30)
+  Creature -> StateResolver : resolve(faim, propreté, bonheur)
+  StateResolver --> Creature : nouveaux états
+  ActionController -> Creature : changeNeed(Happiness, +4)
+  Creature -> StateResolver : resolve(...)
+  StateResolver --> Creature : nouveaux états
+  GameSession --> PlayScreen : true
+  PlayScreen -> CreatureView : react("eat")
+  PlayScreen -> UI : burst(Apple, 4, pieds de la créature)
+else pas assez de pièces
+  GameSession --> PlayScreen : false (rien n'est débité)
+  PlayScreen -> UI : showMessage("Pas assez de pièces ! ...")
+end
+Game -> ScreenStack : applyChanges()
+
+== Image suivante ==
+Game -> ScreenStack : timeRuns()
+ScreenStack --> Game : true (la partie laisse passer le temps)
+Game -> GameSession : update(realDt)
+Game -> ScreenStack : update(realDt)
+ScreenStack -> PlayScreen : update(realDt)
+PlayScreen -> GameSession : takeEvents()
+PlayScreen -> CreatureView : update(dt, creature, morte ?)
+note right of CreatureView : animation « eat » de l'espèce pendant 1,3 s
+Game -> GameWindow : beginFrame()
+Game -> ScreenStack : draw(image)
+ScreenStack -> PlayScreen : draw(image)
+PlayScreen -> UI : draw(image, session, view, demo)
+UI -> CreatureView : draw(image)
+Game -> GameWindow : endFrame()
+GameWindow --> Joueur : jauge de faim plus haute, pièces - 5, pommes qui volent
+
+@enduml

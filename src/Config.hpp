@@ -1,95 +1,118 @@
-// ============================================================================
-//  Config.hpp : TOUTES les constantes d'équilibrage du jeu au même endroit.
-//  Pour régler le jeu (vitesse de dégradation des besoins, dates d'évolution,
-//  seuils...) on ne touche qu'à ce fichier.
-// ============================================================================
+// Config.hpp : toutes les valeurs d'équilibrage et de rythme du jeu, au même endroit.
 #pragma once
 
 #include <array>
-#include <vector>
+#include <cstddef>
 
+// Pour régler le jeu (vitesse des besoins, dates d'évolution, prix...), on ne touche qu'à ce fichier.
+// Les positions à l'écran, elles, sont en tête de chaque fichier de view/ et screens/.
 namespace cfg {
 
-// --- Fenêtre ----------------------------------------------------------------
+// --- Fenêtre ---------------------------------------------------------------------------------
 constexpr unsigned WindowWidth = 960;
 constexpr unsigned WindowHeight = 600;
-constexpr const char* WindowTitle = "Cesichi - animal virtuel";
-constexpr float PixelScale = 5.f;      // les sprites "logiques" sont agrandis x5
-constexpr float MaxFrameDt = 0.1f;     // un trop grand dt (fenêtre déplacée...) est coupé
+constexpr const char* WindowTitle = "Cesichi";
+constexpr float PixelScale = 5.f;              // un pixel des dessins = 5 pixels à l'écran
+constexpr float MaxFrameDt = 0.1f;             // un dt réel plus grand (fenêtre déplacée...) est coupé
 
-// --- Besoins (énoncé §4, diagramme 02/03) ------------------------------------
+// --- Besoins ---------------------------------------------------------------------------------
+constexpr float NeedMin = 0.f;
 constexpr float NeedMax = 100.f;
-constexpr float AlmostFullThreshold = 80.f;   // jauge "presque pleine"  : valeur >= 80
-constexpr float AlmostEmptyThreshold = 20.f;  // jauge "presque vide"    : valeur <= 20
-constexpr float InitialNeed = 85.f;           // valeur de départ des 3 jauges
+constexpr float InitialNeed = 85.f;            // valeur de départ des 3 jauges
+constexpr float AlmostFullThreshold = 80.f;    // presque plein : valeur >= 80
+constexpr float AlmostEmptyThreshold = 20.f;   // presque vide  : valeur <= 20
 
-// Pertes par seconde DE JEU (donc accélérées par le mode démo).
-constexpr float HungerDecayPerSecond = 0.55f;
-constexpr float CleanlinessDecayPerSecond = 0.35f;
-constexpr float HappinessDecayPerSecond = 0.45f;
+// --- Espèces de créatures --------------------------------------------------------------------
+// Une ligne de AllSpecies = une créature que le joueur peut adopter (la première est celle par défaut).
+// Ses images vont dans assets/creatures/<id>/ : voir docs/AJOUTER.md, « Ajouter une créature ».
+// Avec plusieurs espèces, l'écran du nom propose de choisir (flèches gauche / droite).
+struct Species {
+    const char* id;            // nom du dossier d'images : minuscules, sans espace ni accent
+    const char* name;          // nom commun, en minuscules : « patate »
+    bool feminine;             // accords des phrases : « elle est née » ou « il est né »
+    float hungerDecay;         // pertes par seconde DE JEU (donc accélérées par le mode démo)
+    float cleanlinessDecay;
+    float happinessDecay;
+    const char* description;   // une ligne montrée quand on choisit l'espèce
+};
+inline constexpr Species AllSpecies[] = {
+    {"potato", "patate", true, 0.55f, 0.35f, 0.45f, "Gourmande et câline, elle grandit vite."},
+};
 
-// --- Actions du joueur (énoncé §5) --------------------------------------------
-constexpr float FeedHungerGain = 30.f;        // nourrir : faim +30 ...
-constexpr float FeedHappinessGain = 4.f;      // ... et un peu de bonheur
-constexpr int FeedCost = 5;                   // nourrir coûte des pièces
-constexpr float CleanCleanlinessGain = 35.f;  // nettoyer : propreté +35
-constexpr float PlayHappinessWin = 35.f;      // mini-jeu gagné
-constexpr float PlayHappinessDraw = 22.f;     // mini-jeu nul
-constexpr float PlayHappinessLose = 12.f;     // mini-jeu perdu (on s'est quand même amusé)
-constexpr float PlayHungerCost = 6.f;         // jouer fatigue : un peu de faim ...
-constexpr float PlayCleanlinessCost = 8.f;    // ... et on se salit
+// --- Actions du joueur -----------------------------------------------------------------------
+constexpr int FeedCost = 5;                    // un repas coûte 5 pièces
+constexpr float FeedHungerGain = 30.f;
+constexpr float FeedHappinessGain = 4.f;
+constexpr float CleanCleanlinessGain = 35.f;
+constexpr float PlayHappinessWin = 35.f;       // bonheur après un mini-jeu gagné...
+constexpr float PlayHappinessDraw = 22.f;      // ... nul ...
+constexpr float PlayHappinessLose = 12.f;      // ... perdu (on s'est quand même amusé)
+constexpr float PlayHungerCost = 6.f;          // jouer donne faim...
+constexpr float PlayCleanlinessCost = 8.f;     // ... et salit
+constexpr float BitePenalty = 4.f;             // une patate agressive qu'on dérange mord : bonheur -4
+constexpr float PokeCooldown = 1.2f;           // secondes réelles entre deux clics sur la patate
 
-// --- Évolution (énoncé §8, diagramme 04/05) ------------------------------------
-// Échéances en secondes de jeu : Bébé -> Ado à 2 min, Ado -> Adulte à 5 min.
-inline const std::vector<float> EvolutionDeadlines = {120.f, 300.f};
-constexpr float FavorableScore = 65.f;        // score >= 65  -> forme favorable
-constexpr float UnfavorableScore = 35.f;      // score <  35  -> forme défavorable
-                                              // sinon        -> forme neutre
+// --- Évolution -------------------------------------------------------------------------------
+// Échéances en secondes de jeu : Bébé -> Ado à 2 min, Ado -> Adulte à 5 min
+inline constexpr std::array<float, 2> EvolutionDeadlines = {120.f, 300.f};
+constexpr float FavorableScore = 65.f;         // moyenne des besoins >= 65 -> forme favorable
+constexpr float UnfavorableScore = 35.f;       // moyenne < 35 -> forme défavorable, sinon neutre
+constexpr int EvolutionCoinsFavorable = 40;
+constexpr int EvolutionCoinsNeutral = 25;
+constexpr int EvolutionCoinsUnfavorable = 10;
 
-// --- Mode démo (énoncé §9) ------------------------------------------------------
-inline constexpr std::array<float, 4> DemoTimeScales = {1.f, 5.f, 20.f, 100.f};
-constexpr float DemoNeedStep = 10.f;          // un appui = +/- 10 sur une jauge
-constexpr float DemoSmallTimeStep = 10.f;     // fleches gauche/droite : +/- 10 s
-constexpr float DemoBigTimeStep = 60.f;       // fleches haut/bas      : +/- 60 s
-
-// --- Animations -----------------------------------------------------------------
-constexpr float FrameTime = 0.22f;            // durée d'une image d'animation
-constexpr float ReactionDuration = 1.3f;      // durée de la réaction à une action
-constexpr float EvolutionFlashDuration = 1.6f;
-
-// --- Économie : les pièces ---------------------------------------------------------
+// --- Pièces et mini-jeux ---------------------------------------------------------------------
 constexpr int StartingCoins = 30;
-// Gain de base d'un mini-jeu selon le résultat ; multiplié par le facteur du jeu (voir ActionController::reward).
-constexpr int CoinsWin = 10;
+constexpr int CoinsWin = 10;                   // gain de base, multiplié par le facteur du mini-jeu
 constexpr int CoinsDraw = 5;
 constexpr int CoinsLose = 2;
-// Facteur de gain par mini-jeu, dans l'ordre de MiniGameKind : Chifoumi, Attrape-pommes, Memory, Écho.
-inline constexpr std::array<float, 4> MiniGameCoinFactor = {1.f, 1.2f, 1.5f, 1.5f};
-// Pièces offertes à chaque évolution (selon la forme obtenue).
-constexpr int EvolutionCoinsNeutral = 25;
-constexpr int EvolutionCoinsFavorable = 40;
-constexpr int EvolutionCoinsUnfavorable = 10;
-constexpr int DemoCoinsStep = 100;            // mode démo : touche G = +100 pièces
+constexpr float RpsCoinFactor = 1.f;
+constexpr float MemoryCoinFactor = 1.5f;
+constexpr int RpsRounds = 3;
+constexpr float RpsRevealDuration = 1.5f;      // les deux mains restent visibles 1,5 s
+constexpr int MemoryColumns = 4;
+constexpr int MemoryRows = 3;                  // 12 cartes = 6 paires
+constexpr float MemoryMismatchDelay = 0.8f;    // deux cartes différentes restent visibles 0,8 s
+constexpr float MemoryEndDelay = 0.9f;         // la dernière paire reste visible avant le résultat
+constexpr int MemoryWinMoves = 10;             // <= 10 coups : victoire
+constexpr int MemoryDrawMoves = 14;            // <= 14 coups : égalité, sinon défaite
 
-// --- Boutique : effets des boosts ---------------------------------------------------
-constexpr float FeastHungerGain = 60.f;       // Festin royal
-constexpr float BathCleanlinessGain = 60.f;   // Bain moussant
-constexpr float PartyHappinessGain = 60.f;    // Grande fête
-constexpr float BoostUselessAbove = 95.f;     // inutile d'acheter un boost pour une jauge déjà (presque) pleine
-constexpr float SlowDecayFactor = 0.5f;       // Potion de lenteur : les jauges baissent 2 fois moins vite ...
-constexpr float SlowDecayDuration = 180.f;    // ... pendant 3 minutes de temps de jeu
-constexpr float LuckyDuration = 180.f;        // Trèfle : pièces x2 pendant 3 minutes de temps de jeu
+// --- Boutique --------------------------------------------------------------------------------
+constexpr int FeastPrice = 40;                 // Festin royal : faim +60
+constexpr int BathPrice = 35;                  // Bain moussant : propreté +60
+constexpr int PartyPrice = 45;                 // Grande fête : bonheur +60
+constexpr float BoostGain = 60.f;
+constexpr float BoostUselessAbove = 95.f;      // boost refusé si la jauge visée est déjà >= 95
+constexpr int NightPrice = 80;
+constexpr int BeachPrice = 100;
+constexpr int SnowPrice = 100;
+constexpr int CandyPrice = 120;
+constexpr int SpacePrice = 150;
 
-// --- Agressivité (faim) -------------------------------------------------------------
-constexpr float BitePenalty = 4.f;            // un monstre affamé qu'on dérange mord : bonheur -4
-constexpr float PokeCooldown = 1.2f;          // délai entre deux "dérangements" (secondes réelles)
-constexpr float LungeInterval = 4.5f;         // un monstre affamé fait un bond menaçant toutes les ~4,5 s
-constexpr float LungeDuration = 0.7f;
+// --- Mode démo -------------------------------------------------------------------------------
+inline constexpr std::array<float, 4> DemoTimeScales = {1.f, 5.f, 20.f, 100.f};
+constexpr float DemoSmallTimeStep = 10.f;      // flèches gauche / droite : -/+ 10 s
+constexpr float DemoBigTimeStep = 60.f;        // flèches bas / haut : -/+ 60 s
+constexpr float DemoNeedStep = 10.f;           // F / P / B : +10 (Maj : -10)
+constexpr float DemoHighNeeds = 100.f;         // I
+constexpr float DemoMidNeeds = 50.f;           // M
+constexpr float DemoLowNeeds = 10.f;           // C
+constexpr int DemoCoinsStep = 100;             // G : +100 (Maj : -100)
 
-// --- Sauvegarde ----------------------------------------------------------------------
-constexpr float AutosaveInterval = 20.f;      // secondes réelles entre deux sauvegardes automatiques
+// --- Affichage et animations -----------------------------------------------------------------
+constexpr float FrameTime = 0.22f;             // durée d'une image d'animation
+constexpr float ReactionDuration = 1.3f;       // réaction à une action (manger, se laver...)
+constexpr float EvolutionFlashDuration = 1.6f;
+constexpr float LungeInterval = 4.5f;          // une patate agressive bondit toutes les 4,5 s...
+constexpr float LungeDuration = 0.7f;          // ... pendant 0,7 s
+constexpr float MessageDuration = 3.5f;        // durée d'affichage d'un message
+constexpr float WalkSpeed = 28.f;              // pixels écran par seconde quand elle se promène
 
-// --- Divers ---------------------------------------------------------------------
+// --- Sauvegarde ------------------------------------------------------------------------------
+constexpr float AutosaveInterval = 20.f;       // secondes réelles entre deux sauvegardes
+constexpr const char* SaveFileName = "partie.sav";
+
+// --- Divers ----------------------------------------------------------------------------------
 constexpr std::size_t MaxNameLength = 12;
 constexpr const char* DefaultName = "Cesichi";
 

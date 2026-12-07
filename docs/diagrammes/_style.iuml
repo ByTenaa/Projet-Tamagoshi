@@ -1,0 +1,41 @@
+' Style commun à tous les diagrammes de Cesichi
+skinparam dpi 120
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 55
+' Traits à angle droit (pas de courbes)
+skinparam linetype ortho
+skinparam ArrowColor #4A4060
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #4A4060
+skinparam class {
+  BackgroundColor #FFFDF6
+  BorderColor #6B5A3A
+  HeaderBackgroundColor #F2E3C2
+  StereotypeFontSize 10
+}
+skinparam package {
+  BorderColor #8A7A5A
+  FontColor #4A3A1A
+  FontSize 14
+}
+skinparam note {
+  BackgroundColor #FFFBE6
+  BorderColor #B8A888
+}
+skinparam sequence {
+  ParticipantBackgroundColor #FFFDF6
+  ParticipantBorderColor #6B5A3A
+  LifeLineBorderColor #8A7A5A
+  GroupBackgroundColor #F2E3C2
+}
+skinparam activity {
+  BackgroundColor #FFFDF6
+  BorderColor #6B5A3A
+  DiamondBackgroundColor #F2E3C2
+}
+hide empty members

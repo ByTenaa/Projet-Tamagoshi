@@ -6,13 +6,10 @@ Génère TOUTES les ressources graphiques de Cesichi (pixel-art, 100 % procédur
     python tools/make_assets.py
 
 Sorties (dans assets/) :
-  creature/<forme>/<animation>_<n>.png   frames 56x56 de la créature
-  creature/anchors.txt                   points d'accroche (tête, yeux, cou) de chaque frame
-  backgrounds/<thème>.png                décors 192x120 (affichés x5 -> 960x600)
-  accessories/<objet>_<stade>.png        accessoires de la boutique (un par stade)
-  accessories/pivots.txt                 point de pose de chaque accessoire
-  ui/*.png                               icônes (jauges, boutons, états, mini-jeux, boutique)
-  ui/icon.png                            icône de la fenêtre
+  creatures/potato/<forme>/<animation>_<n>.png   frames 56x56 de la patate
+  backgrounds/<thème>.png                        décors 192x120 (affichés x5 -> 960x600)
+  ui/*.png                                       icônes (jauges, boutons, états, mini-jeux, boutique)
+  ui/icon.png                                    icône de la fenêtre
 
 <forme> vaut : baby, teen_neutral, teen_favorable, teen_unfavorable,
                adult_neutral, adult_favorable, adult_unfavorable
@@ -564,20 +561,9 @@ FORMS = [("baby", "neutral"), ("teen", "neutral"), ("teen", "favorable"), ("teen
          ("adult", "neutral"), ("adult", "favorable"), ("adult", "unfavorable")]
 
 
-def frame_anchor(stage, p):
-    """Points d'accroche des accessoires sur une frame (mêmes formules que draw_creature)."""
-    rx0, ry0, _ = SIZES[stage]
-    rx, ry = rx0 * p.get("sx", 1), ry0 * p.get("sy", 1)
-    cx = CX + p.get("dx", 0)
-    cy = GROUND - 2 - ry + p.get("dy", 0)
-    ex = rx * 0.42 if stage != "baby" else 5
-    return dict(cx=cx, top=cy - ry, eye=cy - ry * 0.12, eyedx=ex, neck=cy + ry * 0.90, rx=rx)
-
-
 def make_creatures(verbose=True):
-    root = os.path.join(ROOT, "creature")
+    root = os.path.join(ROOT, "creatures", "potato")   # une espèce = un dossier (voir docs/AJOUTER.md)
     sheet_imgs = {}
-    anchors = []
     for stage, form in FORMS:
         key = forme_key(stage, form)
         folder = os.path.join(root, key)
@@ -587,16 +573,10 @@ def make_creatures(verbose=True):
             for i, params in enumerate(frames):
                 im = draw_creature(stage, form, params)
                 im.save(os.path.join(folder, f"{name}_{i}.png"))
-                a = frame_anchor(stage, params)
-                anchors.append(f"{key} {name} {i} {a['cx']:.2f} {a['top']:.2f} {a['eye']:.2f} {a['eyedx']:.2f} "
-                               f"{a['neck']:.2f} {a['rx']:.2f}")
                 if i == 0:
                     sheet_imgs[(key, name)] = im
         if verbose:
             print("  créature", key, ":", sum(len(f) for f in anims.values()), "frames")
-    with open(os.path.join(root, "anchors.txt"), "w", encoding="utf-8") as f:
-        f.write("# forme animation frame centreX sommetTete yeux ecartYeux cou rayonX\n")
-        f.write("\n".join(anchors) + "\n")
     return sheet_imgs
 
 

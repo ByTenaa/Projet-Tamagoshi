@@ -1,256 +1,157 @@
-# Cesichi : animal virtuel en C++ / SFML
+# Cesichi
 
-Une petite **patate** à nourrir, nettoyer et amuser, qui vit dans une **ferme**. Elle grandit en trois stades (Bébé, Ado, Adulte) et sa forme finale (patate dorée, brune ou violacée et germée) dépend de la façon dont tu t'es occupé d'elle.
+Cesichi est un animal virtuel en pixel art : tu t'occupes d'une patate qui vit à la ferme.
+Il faut la nourrir, la laver et jouer avec elle pour qu'elle grandisse en bonne santé.
+Elle devient ado, puis adulte, et sa forme dépend de la façon dont tu l'as soignée.
 
-**Nouveautés de cette version**
+Le jeu est écrit en C++17 avec SFML 2.6 et se compile avec CMake.
 
-- une **patate** à la place du monstre, et une **ferme** comme décor de départ (grange, silo, champ de patates) ;
-- une **nourriture payante** : un repas coûte **5 pièces** (on les gagne dans les mini-jeux) ;
-- un **menu de démarrage** : Continuer, Nouvelle partie, Sauvegarde, Règles (4 pages), Paramètres, Quitter ;
-- un **mode plein écran** (`F11`, ou dans les paramètres), sans déformation ;
-- des **pièces** gagnées en jouant et à chaque évolution, et une **boutique** : 8 accessoires, 5 boosts, 6 décors de fond (on peut **essayer** avant d'acheter) ;
-- **4 mini-jeux** : chifoumi, attrape-pommes, memory, écho ;
-- une patate **agressive quand elle a faim** : elle fume, rougit, fait des bonds menaçants et **mord** si on la dérange ;
-- une **sauvegarde** de la partie (automatique ou à la demande) et des réglages.
+| | | |
+|---|---|---|
+| ![Menu principal](docs/captures/menu.png) | ![La partie](docs/captures/partie.png) | ![La boutique](docs/captures/boutique.png) |
+| ![Chifoumi](docs/captures/chifoumi.png) | ![Memory](docs/captures/memory.png) | ![Mode démo, patate agressive](docs/captures/demo_agressive.png) |
 
-- Langage : **C++17**
-- Bibliothèque graphique : **SFML 2.6** (fenêtre, dessin, texte). Pas de son.
-- Construction : **CMake**, pensé pour **VS Code**
-- Images : générées par `tools/make_assets.py` et `tools/make_assets_extra.py` (pixel-art procédural, rien à télécharger)
+Les règles complètes sont dans [REGLES_DU_JEU.md](REGLES_DU_JEU.md), et l'organisation du code dans
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Pour ajouter une créature, un mini-jeu ou un article de boutique, suivre le guide [docs/AJOUTER.md](docs/AJOUTER.md).
 
-| Document | Contenu |
+## Les commandes
+
+| Touche | Action |
 |---|---|
-| [`REGLES_DU_JEU.md`](REGLES_DU_JEU.md) | Le court document de règles demandé (besoins, mini-jeux, états, évolution, pièces, boutique, agressivité, menus, sauvegarde, mode démo) |
-| [`DIAGRAMMES_VS_CODE.md`](DIAGRAMMES_VS_CODE.md) | Correspondance entre tes diagrammes et le code, les écarts assumés, et l'extension |
-| [`docs/SOUTENANCE.md`](docs/SOUTENANCE.md) | Plan des 25 minutes, script de la démo, questions probables |
-| [`docs/GUIDE_DU_CODE.md`](docs/GUIDE_DU_CODE.md) | Les commandes C++ et SFML qui reviennent dans le code, expliquées avec des extraits, et les questions du jury |
-| [`docs/diagrammes/`](docs/diagrammes) | 6 diagrammes de classes UML (un par module) et 2 diagrammes de séquence (clic sur « Nourrir », une image de la boucle), avec leurs sources PlantUML |
-| [`docs/Diagrammes_Cesichi.pdf`](docs/Diagrammes_Cesichi.pdf) | Les 8 diagrammes d'origine |
-| [`docs/extension_classes.png`](docs/extension_classes.png), [`docs/extension_navigation.png`](docs/extension_navigation.png) | Les 2 diagrammes de l'extension : classes ajoutées, navigation entre les écrans |
+| **N** | Nourrir (coûte 5 pièces) |
+| **L** | Nettoyer |
+| **J** | Jouer (Chifoumi ou Memory) |
+| **S** | Boutique |
+| **Échap** | Pause (Reprendre, Règles, Menu principal, Quitter) |
+| Clic sur la patate | Un câlin... ou une morsure si elle a faim |
+| **F1** ou **Tab** | Mode démo |
+| **F11** | Plein écran |
 
-![Le jeu](docs/captures/03_jeu_normal.png)
+Tout se fait aussi à la souris. Dans les menus : flèches + Entrée, ou un clic.
+Les raccourcis sont des lettres (pas de chiffres) : ils marchent aussi sur un clavier AZERTY.
 
-| | |
-|---|---|
-| ![Menu](docs/captures/01_menu_principal.png) | ![Boutique](docs/captures/10_boutique_accessoires.png) |
-| ![Choix du jeu](docs/captures/04_choix_du_mini_jeu.png) | ![Patate affamée](docs/captures/14_monstre_agressif.png) |
-| ![Pas assez de pièces pour nourrir](docs/captures/23_pas_assez_de_pieces.png) | ![Décors de la boutique](docs/captures/12_boutique_decors.png) |
+## Compiler et lancer
 
----
+### Ce qu'il faut
 
-## 1. Installer ce qu'il faut
+- **CMake 3.16** ou plus récent ;
+- un **compilateur C++17** : Visual Studio 2019 ou plus récent, MinGW-w64 (g++ 9 ou plus récent), ou clang ;
+- **git** : CMake télécharge SFML 2.6.2 la première fois (1 à 2 minutes) si elle n'est pas installée.
+  SFML est compilée en statique, sans audio ni réseau : il n'y a pas de DLL à copier.
 
-### Dans tous les cas
-
-1. **VS Code** et ces deux extensions (VS Code te les proposera à l'ouverture du dossier) :
-   - *C/C++* (Microsoft)
-   - *CMake Tools* (Microsoft)
-2. **CMake ≥ 3.16**, **Git** et un compilateur C++17 (voir ci-dessous).
-
-La première configuration **télécharge et compile SFML 2.6.2 toute seule** si elle n'est pas installée (1 à 3 minutes, une seule fois, il faut donc Internet). Elle est liée en statique : il n'y a aucune DLL à copier.
-
-### Windows
-
-Deux options, au choix :
-
-- **MSYS2 / MinGW-w64** (le plus simple avec VS Code). Dans le terminal « MSYS2 UCRT64 » :
-  ```bash
-  pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-gdb git
-  ```
-  Puis ajoute `C:\msys64\ucrt64\bin` au `PATH` de Windows.
-- **Visual Studio 2022** (charge de travail « Développement Desktop en C++ ») : CMake Tools détecte le kit MSVC tout seul.
-
-### macOS
+Sous **Linux**, SFML a besoin de quelques bibliothèques du système :
 
 ```bash
-xcode-select --install
-brew install cmake
+sudo apt install libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libfreetype-dev libgl1-mesa-dev
 ```
-(Ne fais pas `brew install sfml` : Homebrew installe SFML 3, incompatible. CMake téléchargera la 2.6.2 tout seul.)
 
-### Linux (Debian / Ubuntu)
+Sous **Windows avec MSYS2** (terminal UCRT64) :
 
 ```bash
-sudo apt install build-essential cmake git gdb \
-     libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libfreetype-dev libgl1-mesa-dev
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
 ```
-(Si tu as déjà `libsfml-dev` en version 2.6, il sera utilisé directement.)
 
----
+### Avec VS Code
 
-## 2. Ouvrir, compiler, lancer (VS Code)
+Le dossier `.vscode` contient quatre tâches (menu *Terminal > Exécuter la tâche*) :
 
-1. `Fichier → Ouvrir le dossier…` et choisis le dossier **`Cesichi`** (celui qui contient `CMakeLists.txt`).
-2. CMake Tools demande un **kit** : choisis ton compilateur (GCC / MinGW, Clang ou Visual Studio). Il configure automatiquement.
-3. Compiler : `F7` ou le bouton **Build** de la barre du bas.
-4. Lancer : `Ctrl+F5` ou le bouton ▶ de la barre du bas. Le jeu retrouve tout seul le dossier `assets/`, d'où qu'il soit lancé.
-5. Déboguer : `F5`, puis choisis la configuration qui correspond à ton système (gdb / lldb / MSVC) dans `.vscode/launch.json`.
+| Tâche | Ce qu'elle fait |
+|---|---|
+| **Configurer** | `cmake -S . -B build` |
+| **Compiler** | `cmake --build build` (aussi Ctrl+Maj+B) |
+| **Lancer** | compile puis lance le jeu |
+| **Tests** | compile puis lance les tests du modèle |
 
-Le menu `Terminal → Exécuter la tâche…` propose aussi : *Configurer*, *Compiler*, *Lancer le jeu*, *Tests*, *Régénérer les images*, *Nettoyer*.
-
-### Sans VS Code (terminal)
+### En ligne de commande
 
 ```bash
 cmake -S . -B build
-cmake --build build
-./build/cesichi          # Windows : build\cesichi.exe  (ou build\Debug\cesichi.exe avec Visual Studio)
+cmake --build build -j
+cmake --build build --target run      # lance le jeu
+ctest --test-dir build -C Debug --output-on-failure
 ```
 
-### Tests de la logique
+Après la compilation, le dossier `assets/` est copié à côté de l'exécutable :
+on peut alors lancer `cesichi` d'un double-clic.
 
-```bash
-ctest --test-dir build --output-on-failure
-```
-Ils vérifient (sans ouvrir de fenêtre, plus de 2 200 contrôles) les jauges, les états, l'horloge, les actions, l'évolution (négligence contre soins avec les vraies valeurs de `Config.hpp`), le mode démo, les 4 mini-jeux, les pièces, la boutique et ses achats, les boosts, l'agressivité, la sauvegarde (écriture, relecture, fichier abîmé), les réglages, les listes de menus et les écrans de menu.
+Pour ne compiler que le modèle et ses tests, sans SFML : `cmake -S . -B build -DCESICHI_BUILD_GAME=OFF`.
+Pour forcer le téléchargement de SFML 2.6.2 même si une autre SFML est installée :
+`-DCESICHI_FETCH_SFML=ON`.
 
----
+## Les fichiers du jeu
 
-## 3. Commandes
+**Les images et les polices** (`assets/`) sont cherchées, dans l'ordre :
 
-| Touche / souris | Action |
-|---|---|
-| Boutons à la souris, ou `N` / `L` / `J` | **N**ourrir (5 pièces) / **L**aver / **J**ouer (choix du mini-jeu) |
-| `S` | **Boutique** (la même touche la referme) |
-| `Échap` | Menu de pause ; retour dans les menus ; abandon d'un mini-jeu |
-| **`F11`** | Plein écran / fenêtre, à tout moment |
-| Clic sur la patate | Câlin, ou **morsure** si elle a faim |
-| `↑` `↓` `Entrée`, ou la souris | Se déplacer / valider dans les menus et la boutique |
-| `←` `→` | Pages des règles, onglets de la boutique |
-| `C` / `A` / `M` / `E` (choix du jeu) | Chifoumi / Attrape-pommes / Memory / Écho |
-| `P` / `F` / `C` (dans le chifoumi) | **P**ierre / **F**euille / **C**iseaux |
-| `Entrée` | Valider le nom, fermer la fin du mini-jeu, nouvelle patate après un game over |
-| `F1` ou `Tab` | **Mode démo** (affiche un panneau avec les touches) |
+1. dans le dossier donné par la variable d'environnement `CESICHI_ASSETS` ;
+2. dans `./assets` (le dossier courant) ;
+3. dans `../assets` ;
+4. dans le dossier `assets/` du projet (chemin écrit par CMake à la compilation).
 
-Les touches sont des **lettres, des flèches, `Échap`, F1, F11 et Tab** : aucune touche de chiffre, donc pas de souci avec un clavier AZERTY.
+S'il n'est nulle part, le jeu ne plante pas. Il affiche
+« Dossier 'assets' introuvable. Chemins essayés : ... » et s'arrête proprement.
+S'il manque une seule image, le jeu continue sans elle.
 
-Mode démo (détail dans [`REGLES_DU_JEU.md`](REGLES_DU_JEU.md#8-mode-démo-pour-tester-et-présenter)) :
+**La sauvegarde** est automatique. Le fichier `partie.sav` est un texte lisible, au format `clé=valeur`.
+Le jeu sauvegarde :
+- toutes les 20 secondes ;
+- au début d'une partie ;
+- à chaque évolution, achat et fin de mini-jeu ;
+- au retour au menu, à la mort de la patate et à la fermeture.
 
-| Touche | Effet |
-|---|---|
-| `T` | Vitesse du temps ×1 → ×5 → ×20 → ×100 |
-| `←` `→` / `↓` `↑` | Temps −10 s / +10 s ; −60 s / +60 s |
-| `F` `P` `B` (+`Maj` pour baisser) | Faim, Propreté, Bonheur ±10 |
-| `I` `M` `C` | Tout à 100 / 50 / 10 |
-| `E` | Forcer l'évolution maintenant |
-| `R` | Réinitialiser le scénario |
-| `G` (+`Maj`) | **+100 pièces** (−100 avec `Maj`) |
-
----
-
-## 3 bis. Sauvegarde
-
-Deux fichiers texte, dans un dossier propre à chaque système :
+Le fichier est rangé dans :
 
 | Système | Dossier |
 |---|---|
 | Windows | `%APPDATA%\Cesichi` |
 | macOS | `~/Library/Application Support/Cesichi` |
-| Linux | `~/.local/share/Cesichi` (ou `$XDG_DATA_HOME/Cesichi`) |
+| Linux | `$XDG_DATA_HOME/Cesichi`, sinon `~/.local/share/Cesichi` |
 
-- `partie.sav` : la patate, les pièces, les achats, le décor ;
-- `reglages.cfg` : plein écran, synchronisation verticale, sauvegarde automatique.
+La variable d'environnement `CESICHI_SAVE_DIR` remplace ce dossier.
+Le jeu écrit d'abord `partie.sav.tmp`, puis le renomme : une coupure ne laisse jamais un fichier à moitié écrit.
+Un fichier abîmé ne fait pas planter le jeu : chaque valeur illisible reprend sa valeur par défaut.
 
-La variable d'environnement **`CESICHI_SAVE_DIR`** remplace ce dossier (utile pour tester sans toucher à sa vraie partie). Pour tout effacer : menu *Sauvegarde → Supprimer*, ou supprime le dossier.
+## Les tests
 
----
+- **Tests du modèle** (`tests/`, 58 tests) : espèces, besoins, états, évolutions, actions, pièces, boutique,
+  mini-jeux, sauvegarde et mode démo. Ils tournent sans fenêtre et sans SFML.
+  Le petit framework de test est fait maison (`tests/check.hpp`).
+- **Tests à l'écran** (`tests/scenarios/`) : un scénario est un fichier texte qui joue à ta place
+  (touches, clics, texte, captures d'écran). Pendant un scénario, la vraie souris et le vrai clavier sont ignorés.
 
-## 4. Structure du projet
+  ```bash
+  CESICHI_SAVE_DIR=/tmp/essai CESICHI_SCENARIO=tests/scenarios/tour_complet.txt ./build/cesichi
+  ```
+
+  Les commandes possibles (`wait`, `key`, `text`, `click`, `move`, `shot`, `quit`) sont décrites
+  en tête de `src/app/Scenario.hpp`.
+
+## Organisation du code
 
 ```
-Cesichi/
-├── CMakeLists.txt          construction (SFML, jeu, tests)
-├── assets/                 images (créature, accessoires, décors, icônes) et polices
-├── src/
-│   ├── main.cpp            point d'entrée
-│   ├── Game.hpp/.cpp       boucle principale : événements -> mise à jour -> affichage ; écrans et menus
-│   ├── Config.hpp          TOUTES les constantes d'équilibrage
-│   ├── model/              Need, Creature, StateResolver, CreatureState, Evolution
-│   ├── time/               GameClock, EvolutionManager
-│   ├── actions/            ActionController, MiniGame, RockPaperScissors, CatchGame, MemoryGame, EchoGame, MiniGameKind, MiniGameUI
-│   ├── economy/            Wallet (les pièces)
-│   ├── shop/               Catalog, Shop, Inventory, ActiveBoosts
-│   ├── save/               SaveManager, SaveData, Settings
-│   ├── demo/               DemoMode
-│   └── ui/                 UI, Button, NeedBar, Animation, CreatureView, Resources, DrawUtils,
-│                           Menu, MenuScreens, ShopScreen, Accessories
-├── tests/test_logic.cpp    tests de la logique et des menus (sans fenêtre)
-├── tools/make_assets.py    générateur des images (appelle make_assets_extra.py)
-├── tools/make_assets_extra.py   décors, accessoires, icônes de la boutique et des menus
-├── tools/make_evolution_tree.py dessine docs/arbre_evolution.png à partir des images de la patate
-├── docs/                   diagrammes (classes, séquence), captures, arbre d'évolution, guide du code, soutenance
-└── .vscode/                tâches, débogage, réglages
+src/
+  Config.hpp      toutes les valeurs du jeu (vitesses, seuils, prix, durées, espèces)
+  main.cpp        point d'entrée : trouve les assets, prévient s'il en manque
+  app/            la boucle de jeu (Game), la fenêtre (GameWindow), les scénarios de test
+  model/          les règles du jeu, en C++ pur (sans SFML)
+  save/           la sauvegarde sur le disque (sans SFML)
+  view/           l'affichage SFML (polices, images, jauges, boutons, créature animée)
+  screens/        les écrans (menus, partie, boutique, règles, mini-jeux), leur pile et leur contexte
+tests/            tests du modèle et scénarios
+assets/           images (pixel art, une créature par dossier de creatures/) et polices
+tools/            scripts Python qui ont généré les images
+docs/             architecture, guide « comment ajouter », diagrammes PlantUML, captures
 ```
 
-### Qui fait quoi (par rapport aux diagrammes)
+Les diagrammes (PlantUML, avec leur rendu en PNG) sont dans [docs/diagrammes](docs/diagrammes) :
 
-| Classe | Rôle |
-|---|---|
-| `Game` | Possède tout, lance la boucle, route les événements, gère les écrans (menu, nom, jeu, game over), le plein écran et la sauvegarde |
-| `Need` | Une jauge de 0 à 100 (borne, « presque pleine », « presque vide ») |
-| `Creature` | La patate : les 3 besoins, l'âge, le stade et la forme, la liste d'états, les actions |
-| `StateResolver` | Transforme les jauges en liste d'états (Repus, Sale, Malade, En pleine forme…) |
-| `GameClock` | Temps de jeu = temps réel × vitesse |
-| `EvolutionManager` | Surveille les échéances et choisit la forme (score = moyenne des jauges) |
-| `ActionController` | Nourrir, nettoyer, lancer un mini-jeu (au choix) et calculer les pièces gagnées |
-| `MiniGame` | Interface abstraite des mini-jeux |
-| `RockPaperScissors`, `CatchGame`, `MemoryGame`, `EchoGame` | Les 4 mini-jeux : chifoumi, attrape-pommes, memory, écho |
-| `Wallet` | Les pièces : gain, dépense refusée si pas assez (boutique **et** repas) |
-| `Catalog`, `Shop`, `Inventory` | Les objets à vendre, les achats, ce que le joueur possède et porte |
-| `ActiveBoosts` | Potion de lenteur et trèfle : minuteurs en temps de jeu |
-| `SaveManager`, `SaveData`, `Settings` | Sauvegarde de la partie et des réglages (texte `clé=valeur`) |
-| `MenuList`, `MenuScreens`, `ShopScreen` | Listes de choix, pages de menu, boutique |
-| `Accessories` | Dessine les accessoires et les fait suivre la patate |
-| `DemoMode` | Les outils de test, sans toucher au code du jeu normal |
-| `UI`, `Button`, `NeedBar`, `Animation`, `CreatureView` | Tout l'affichage |
+- le diagramme de classes complet, puis un diagramme par module (modèle, sauvegarde, affichage, écrans) ;
+- la séquence d'un clic sur « Nourrir » ;
+- l'activité d'une partie.
 
-Principe important : **la logique (`model`, `time`, `economy`, `shop`, `save`, `demo`) ne dépend pas de l'affichage** ; `actions` n'en dépend que pour le dessin des mini-jeux. C'est ce qui permet de la tester sans fenêtre.
+## Polices
 
-Deux temps coexistent dans la boucle :
+- *Press Start 2P* (titres et boutons), par CodeMan38 ;
+- *VT323* (texte), par Peter Hull.
 
-- le **temps réel** (`realDt`) fait vivre l'interface et les animations ;
-- le **temps de jeu** (`gameDt = realDt × vitesse`) fait baisser les besoins et déclenche les évolutions. Le mode démo n'agit que sur celui-ci. Il est **suspendu** quand un menu ou la boutique est ouvert.
-
-![Arbre d'évolution](docs/arbre_evolution.png)
-
-![Vue d'ensemble des classes](docs/diagrammes/01_vue_ensemble.png)
-
-![Séquence : clic sur Nourrir](docs/diagrammes/07_sequence_nourrir.png)
-
-Les autres diagrammes (modèle, mini-jeux, boutique, sauvegarde, affichage, boucle de jeu) sont dans [`docs/diagrammes/`](docs/diagrammes). Les diagrammes de l'extension d'origine restent disponibles : [`extension_classes.png`](docs/extension_classes.png), [`extension_navigation.png`](docs/extension_navigation.png).
-
----
-
-## 5. Régler le jeu
-
-Tout est dans [`src/Config.hpp`](src/Config.hpp) : vitesse de baisse des besoins, gains des actions, dates d'évolution (`EvolutionDeadlines`), seuils 80 / 20 et 65 / 35, vitesses du mode démo, **prix du repas** (`FeedCost`), **pièces de départ et gains** (`StartingCoins`, `CoinsWin`, `MiniGameCoinFactor`, `EvolutionCoins…`), **durée des boosts**, **morsure** (`BitePenalty`, `PokeCooldown`) et **intervalle de sauvegarde automatique** (`AutosaveInterval`). Les **prix** sont dans [`src/shop/Catalog.cpp`](src/shop/Catalog.cpp) : une ligne par objet.
-
-Pour **régénérer les images** (facultatif, elles sont déjà dans `assets/`) :
-
-```bash
-pip install pillow numpy
-python tools/make_assets.py          # ajoute --sheet pour une planche-contact
-```
-Ce script appelle aussi `tools/make_assets_extra.py` (décors, accessoires, icônes). La patate et la ferme sont dessinées dans `make_assets.py` (`draw_creature` et `make_background`). Pour ajouter un accessoire ou un décor : dessine-le dans `make_assets_extra.py`, relance le script, puis ajoute **une ligne** dans `Catalog.cpp`. Après avoir changé la patate, relance aussi `python tools/make_evolution_tree.py` pour mettre à jour l'arbre d'évolution.
-
-Pour **régénérer les diagrammes** : ouvre un fichier `.puml` de `docs/diagrammes/` avec l'extension *PlantUML* de VS Code, ou lance `java -jar plantuml.jar -tpng docs/diagrammes/*.puml`.
-
----
-
-## 6. Dépannage
-
-| Problème | Solution |
-|---|---|
-| Message « Dossier 'assets' introuvable » | Lance le jeu depuis la racine du projet, ou définis la variable d'environnement `CESICHI_ASSETS` avec le chemin du dossier `assets`. Après une compilation, `assets/` est aussi copié à côté de l'exécutable. |
-| CMake ne télécharge pas SFML | Vérifie la connexion Internet et que `git` est installé. Sur Linux, installe aussi les paquets `lib…-dev` listés plus haut. |
-| `cmake` ou `g++` introuvable (Windows) | Ajoute `C:\msys64\ucrt64\bin` au `PATH`, puis redémarre VS Code. |
-| Les accents s'affichent mal (MSVC) | Le projet compile déjà avec `/utf-8`. Garde les fichiers en UTF-8. |
-| Besoin de repartir de zéro | Tâche *Nettoyer (supprimer build/)*, puis reconfigure. |
-| Je veux effacer ma partie / elle ne se charge pas | Menu *Sauvegarde → Supprimer*, ou supprime `partie.sav` dans le dossier de sauvegarde (voir §3 bis). Un fichier abîmé est de toute façon ignoré. |
-| Le plein écran ne marche pas | Le jeu retombe en fenêtre si l'écran refuse le mode. Essaie `F11` une 2ᵉ fois, ou décoche la synchronisation verticale dans les paramètres. |
-| Le texte ne s'affiche pas avec des accents en majuscules | Normal pour la police pixel (Press Start 2P) : le jeu les affiche en minuscules accentuées. |
-
-## 7. Crédits
-
-- Polices **Press Start 2P** et **VT323** : licence SIL OFL (textes dans `assets/fonts/`).
-- Images : générées par le script du projet, sans ressource externe.
-- Bibliothèque : [SFML](https://www.sfml-dev.org/) 2.6 (licence zlib/png).
+Les deux sont sous licence SIL Open Font License.

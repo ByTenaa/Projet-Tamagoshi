@@ -1,0 +1,250 @@
+@startuml 05_classes_ecrans
+' Modules app/ et screens/ : la boucle de jeu, la fenêtre, la pile d'écrans et les écrans.
+!include _style.iuml
+
+title Modules « app » et « screens » : la boucle et les écrans
+
+package "app" #FDF1E6 {
+  class Game {
+    - saves : SaveManager
+    - scenario : Scenario
+    - session : GameSession
+    - demo : DemoMode
+    - window : GameWindow
+    - screens : ScreenStack
+    - context : Context
+    - pendingCaptures : vector<string>
+    - autosaveTimer : float
+    + Game(assets, saves, scenario)
+    + run()
+    - handleEvents()
+    - handle(event)
+    - update(realDt)
+    - render()
+  }
+
+  class GameWindow {
+    - assets : Assets&
+    - window : sf::RenderWindow
+    - view : sf::View
+    - fullscreen : bool
+    + isOpen() : bool
+    + pollEvent(event) : bool
+    + prepare(event) : bool
+    + beginFrame() : sf::RenderTarget&
+    + capture(file)
+    + endFrame()
+    + close()
+    - create()
+    - updateView()
+    - toLogical(x, y) : sf::Vector2i
+  }
+
+  class Scenario {
+    - steps : vector<Step>
+    - next : size_t
+    - time : float
+    + {static} load(file, error) : Scenario
+    + isActive() : bool
+    + advance(realDt)
+    + takeDue() : vector<Step>
+  }
+}
+
+package "screens" #F5EEF8 {
+  class Context {
+    + assets : Assets&
+    + session : GameSession&
+    + demo : DemoMode&
+    + screens : ScreenStack&
+    - saves : const SaveManager&
+    - notice : string
+    - quitRequested : bool
+    + save()
+    + quit()
+    + wantsToQuit() : bool
+    + notify(message)
+    + takeNotice() : string
+  }
+
+  class ScreenStack {
+    - screens : vector<unique_ptr<Screen>>
+    - changes : vector<Change>
+    + push(screen)
+    + pop()
+    + popAbove(screen)
+    + replaceAll(screen)
+    + applyChanges()
+    + isEmpty() : bool
+    + timeRuns() : bool
+    + handleEvent(event)
+    + update(realDt)
+    + draw(target)
+  }
+
+  abstract class Screen {
+    # ctx : Context&
+    + {abstract} handleEvent(event)
+    + {abstract} update(realDt)
+    + {abstract} draw(target)
+    + letsTimeRun() : bool
+    + isOverlay() : bool
+  }
+
+  class MenuScreen {
+    - style : Style
+    - title : string
+    - lines : vector<string>
+    - options : vector<MenuOption>
+    - selected : size_t
+    - onEscape : function<void()>
+    - hatchling : Creature
+    - view : CreatureView
+    + {static} mainMenu(ctx) : unique_ptr<Screen>
+    + {static} pauseMenu(ctx) : unique_ptr<Screen>
+    + {static} confirmNewGame(ctx) : unique_ptr<Screen>
+    + {static} chooseMiniGame(ctx) : unique_ptr<Screen>
+    + {static} gameOver(ctx) : unique_ptr<Screen>
+    + isOverlay() : bool
+    - move(delta)
+    - activate(index)
+  }
+
+  enum "MenuScreen::Style" as Style {
+    Main
+    Dialog
+    Danger
+  }
+
+  class MenuOption <<struct>> {
+    + label : string
+    + action : function<void()>
+    + enabled : bool
+    + shortcut : sf::Keyboard::Key
+  }
+
+  class MiniGameEntry <<struct>> {
+    + label : string
+    + key : char
+    + create : function<unique_ptr<Screen>(Context&)>
+  }
+
+  class NameScreen {
+    - fullReset : bool
+    - name : sf::String
+    - speciesIndex : size_t
+    - hatchling : Creature
+    - view : CreatureView
+    - changeSpecies(delta)
+    - chosen() : const Species&
+    - start()
+    - drawSpeciesPicker(target)
+    - {static} isAllowed(c) : bool
+  }
+
+  class PlayScreen {
+    - ui : UI
+    - view : CreatureView
+    + letsTimeRun() : bool
+    - onKey(key)
+    - onDemoKey(key) : bool
+    - onClick(point)
+    - doAction(button)
+    - onEvent(event)
+  }
+
+  class RulesScreen {
+    - pages : vector<Page>
+    - page : int
+    + isOverlay() : bool
+    - {static} makePages(species) : vector<Page>
+  }
+
+  class ShopScreen {
+    - selected : size_t
+    - message : string
+    - messageTimer : float
+    - view : CreatureView
+    - buySelected()
+    - drawRow(target, index)
+    - drawDetails(target)
+  }
+
+  abstract class MiniGameScreen {
+    # time : float
+    + letsTimeRun() : bool
+    + isOverlay() : bool
+    # MiniGameScreen(ctx, title)
+    # {abstract} miniGame() : MiniGame&
+    # {abstract} handleGameEvent(event)
+    # {abstract} drawGame(target)
+    # {abstract} statLine() : string
+    - finish()
+    - drawResult(target)
+  }
+
+  class RpsScreen {
+    - rps : RockPaperScissors
+    - hovered : int
+  }
+
+  class MemoryScreen {
+    - memory : MemoryGame
+    - cursor : int
+    - keyboardUsed : bool
+  }
+}
+
+Game *-- GameWindow
+Game *-- ScreenStack
+Game *-- Context
+Game *-- Scenario
+ScreenStack *-- "*" Screen : pile
+Screen o-- Context
+Context o-- ScreenStack : push / pop / replaceAll
+Screen <|-- MenuScreen
+Screen <|-- NameScreen
+Screen <|-- PlayScreen
+Screen <|-- RulesScreen
+Screen <|-- ShopScreen
+Screen <|-- MiniGameScreen
+MiniGameScreen <|-- RpsScreen
+MiniGameScreen <|-- MemoryScreen
+MenuScreen *-- "*" MenuOption
+MenuScreen ..> Style
+MenuScreen ..> MiniGameEntry : chooseMiniGame()\nlit miniGames()
+
+note right of Screen
+  Seul l'écran du dessus reçoit le clavier et la souris ;
+  tous les écrans sont mis à jour à chaque image.
+  Le temps de jeu avance seulement si l'écran du dessus
+  le permet (letsTimeRun) : partie et mini-jeux oui ;
+  menus, règles et boutique non (pause).
+  On dessine depuis le dernier écran opaque.
+end note
+
+note bottom of Context
+  Ce qu'un écran a le droit d'utiliser.
+  Un écran ne connaît ni Game ni la fenêtre :
+  pas de dépendance circulaire.
+end note
+
+note bottom of MiniGameEntry
+  miniGames() : la liste des mini-jeux.
+  Ajouter un mini-jeu = une ligne
+  dans MiniGames.cpp (voir docs/AJOUTER.md).
+end note
+
+note bottom of MenuScreen
+  Une seule classe pour 5 menus : principal, pause,
+  « Écraser la partie ? », choix du mini-jeu, game over.
+  Chaque option = un texte + l'action à lancer.
+end note
+
+note left of ScreenStack
+  Les changements de pile (push, pop...) sont appliqués
+  par applyChanges(), entre deux évènements :
+  un écran peut demander sa propre fermeture sans danger.
+end note
+
+@enduml

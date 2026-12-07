@@ -1,33 +1,28 @@
-// Lit et écrit les fichiers de sauvegarde sur le disque (le contenu vient de SaveData / Settings).
-//   Windows : %APPDATA%\Cesichi        macOS : ~/Library/Application Support/Cesichi
-//   Linux   : ~/.local/share/Cesichi   (ou $XDG_DATA_HOME/Cesichi)
-// La variable d'environnement CESICHI_SAVE_DIR remplace ce dossier (utile pour les tests).
+// SaveManager : écrit et relit la partie dans « partie.sav » (texte clé=valeur), sans jamais planter.
 #pragma once
 
 #include <filesystem>
+#include <optional>
 #include <string>
 
-#include "save/SaveData.hpp"
-#include "save/Settings.hpp"
+#include "model/SaveData.hpp"
 
 class SaveManager {
 public:
-    explicit SaveManager(std::filesystem::path directory = defaultDirectory());
+    explicit SaveManager(std::filesystem::path folder = defaultFolder());
 
-    static std::filesystem::path defaultDirectory();
-    const std::filesystem::path& getDirectory() const { return directory; }
+    bool save(const SaveData& data) const;     // écrit un .tmp puis le renomme ; false si échec
+    std::optional<SaveData> load() const;      // vide s'il n'y a pas de fichier
+    bool exists() const;
+    std::filesystem::path getFile() const { return folder / cfg::SaveFileName; }
 
-    bool saveExists() const;
-    bool save(const SaveData& data) const;          // false si le disque refuse l'écriture
-    bool load(SaveData& data) const;                // false si pas de sauvegarde ou fichier invalide
-    bool erase() const;                             // efface la partie (les paramètres restent)
+    // CESICHI_SAVE_DIR, sinon le dossier de données de l'utilisateur, selon le système
+    static std::filesystem::path defaultFolder();
 
-    Settings loadSettings() const;                  // valeurs par défaut si le fichier n'existe pas
-    bool saveSettings(const Settings& settings) const;
+    // Conversion texte <-> données. Ligne illisible ou valeur absurde : on garde la valeur par défaut.
+    static std::string toText(const SaveData& data);
+    static SaveData fromText(const std::string& text);
 
 private:
-    bool writeFile(const std::filesystem::path& path, const std::string& text) const;
-    static bool readFile(const std::filesystem::path& path, std::string& text);
-
-    std::filesystem::path directory;
+    std::filesystem::path folder;
 };

@@ -2,45 +2,30 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "1. Configurer (CMake)",
+            "label": "Configurer",
             "type": "shell",
-            "command": "cmake -S . -B build",
+            "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug",
             "problemMatcher": []
         },
         {
-            "label": "2. Compiler",
+            "label": "Compiler",
             "type": "shell",
-            "command": "cmake --build build",
+            "command": "cmake --build build -j",
             "group": { "kind": "build", "isDefault": true },
-            "problemMatcher": ["$gcc"]
+            "problemMatcher": ["$gcc", "$msCompile"]
         },
         {
-            "label": "3. Lancer le jeu",
+            "label": "Lancer",
             "type": "shell",
-            "command": "${command:cmake.launchTargetPath}",
-            "options": { "cwd": "${workspaceFolder}" },
-            "dependsOn": "2. Compiler",
-            "problemMatcher": []
+            "command": "cmake --build build -j --target run",
+            "problemMatcher": ["$gcc", "$msCompile"]
         },
         {
-            "label": "4. Tests (logique du jeu)",
+            "label": "Tests",
             "type": "shell",
-            "command": "ctest --test-dir build --output-on-failure",
-            "dependsOn": "2. Compiler",
-            "group": { "kind": "test", "isDefault": true },
-            "problemMatcher": []
-        },
-        {
-            "label": "Régénérer les images (assets)",
-            "type": "shell",
-            "command": "python tools/make_assets.py",
-            "problemMatcher": []
-        },
-        {
-            "label": "Nettoyer (supprimer build/)",
-            "type": "shell",
-            "command": "cmake -E remove_directory build",
-            "problemMatcher": []
+            "command": "cmake --build build -j --target cesichi_tests && ctest --test-dir build -C Debug --output-on-failure",
+            "group": "test",
+            "problemMatcher": ["$gcc", "$msCompile"]
         }
     ]
 }

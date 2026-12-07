@@ -1,34 +1,24 @@
 #include "model/StateResolver.hpp"
 
-#include "model/Creature.hpp"
+#include "Config.hpp"
 
-std::vector<CreatureState> StateResolver::resolve(const Creature& creature) {
-    const Need& hunger = creature.getHunger();
-    const Need& cleanliness = creature.getCleanliness();
-    const Need& happiness = creature.getHappiness();
-
+std::vector<CreatureState> StateResolver::resolve(float hunger, float cleanliness, float happiness) {
     std::vector<CreatureState> states;
+    const auto full = [](float v) { return v >= cfg::AlmostFullThreshold; };
+    const auto empty = [](float v) { return v <= cfg::AlmostEmptyThreshold; };
 
-    // ② États simples : un par jauge -----------------------------------------
-    if (hunger.isAlmostFull()) states.push_back(CreatureState::Full);
-    if (cleanliness.isAlmostFull()) states.push_back(CreatureState::Clean);
-    if (happiness.isAlmostFull()) states.push_back(CreatureState::Happy);
+    // Un état par besoin presque plein ou presque vide
+    if (full(hunger)) states.push_back(CreatureState::Full);
+    if (full(cleanliness)) states.push_back(CreatureState::Clean);
+    if (full(happiness)) states.push_back(CreatureState::Happy);
+    if (empty(hunger)) states.push_back(CreatureState::Hungry);
+    if (empty(cleanliness)) states.push_back(CreatureState::Dirty);
+    if (empty(happiness)) states.push_back(CreatureState::Sad);
 
-    if (hunger.isAlmostEmpty()) states.push_back(CreatureState::Hungry);
-    if (cleanliness.isAlmostEmpty()) states.push_back(CreatureState::Dirty);
-    if (happiness.isAlmostEmpty()) states.push_back(CreatureState::Sad);
-
-    // ③ États combinés : on COMPTE les jauges ----------------------------------
-    int full = 0;
-    int empty = 0;
-    for (const Need* n : {&hunger, &cleanliness, &happiness}) {
-        if (n->isAlmostFull()) ++full;
-        if (n->isAlmostEmpty()) ++empty;
-    }
-
-    if (full == 3) states.push_back(CreatureState::Thriving);  // les 3 jauges >= 80
-    if (empty == 2) states.push_back(CreatureState::Sick);     // exactement 2 jauges <= 20
-    if (empty == 3) states.push_back(CreatureState::Dying);    // les 3 jauges <= 20
-
+    // Les états combinés
+    const int emptyCount = int(empty(hunger)) + int(empty(cleanliness)) + int(empty(happiness));
+    if (full(hunger) && full(cleanliness) && full(happiness)) states.push_back(CreatureState::Thriving);
+    if (emptyCount == 2) states.push_back(CreatureState::Sick);
+    if (emptyCount == 3) states.push_back(CreatureState::Dying);
     return states;
 }
