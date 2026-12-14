@@ -60,8 +60,8 @@ Context o-- GameSession
 note right of SaveManager
   Dossier : PATATA_SAVE_DIR s'il existe, sinon
   %APPDATA%\Patata (Windows),
-  ~/Library/Application Support/Patata (macOS),
-  $XDG_DATA_HOME/Patata ou ~/.local/share/Patata (Linux).
+  <U+007E>/Library/Application Support/Patata (macOS),
+  $XDG_DATA_HOME/Patata ou <U+007E>/.local/share/Patata (Linux).
   Écriture dans partie.sav.tmp puis renommage :
   jamais de fichier à moitié écrit.
   Ligne illisible : valeur par défaut, sans planter.
