@@ -116,6 +116,9 @@ Un fichier abîmé ne fait pas planter le jeu : chaque valeur illisible reprend 
 - **Tests du modèle** (`tests/`, 58 tests) : espèces, besoins, états, évolutions, actions, pièces, boutique,
   mini-jeux, sauvegarde et mode démo. Ils tournent sans fenêtre et sans SFML.
   Le petit framework de test est fait maison (`tests/check.hpp`).
+- **Test de soutenance** (`tests/soutenance/test_nourrir.cpp`) : un seul test unitaire, avec `assert`,
+  dans un programme à part : nourrir sans assez de pièces est refusé et ne change rien.
+  `./build/test_nourrir` (ou la tâche VS Code « Test soutenance : nourrir »).
 - **Tests à l'écran** (`tests/scenarios/`) : un scénario est un fichier texte qui joue à ta place
   (touches, clics, texte, captures d'écran). Pendant un scénario, la vraie souris et le vrai clavier sont ignorés.
 

@@ -23,7 +23,14 @@
         {
             "label": "Tests",
             "type": "shell",
-            "command": "cmake --build build -j --target cesichi_tests && ctest --test-dir build -C Debug --output-on-failure",
+            "command": "cmake --build build -j --target cesichi_tests test_nourrir && ctest --test-dir build -C Debug --output-on-failure",
+            "group": "test",
+            "problemMatcher": ["$gcc", "$msCompile"]
+        },
+        {
+            "label": "Test soutenance : nourrir",
+            "type": "shell",
+            "command": "cmake --build build -j --target test_nourrir && ./build/test_nourrir",
             "group": "test",
             "problemMatcher": ["$gcc", "$msCompile"]
         }

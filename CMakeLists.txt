@@ -98,4 +98,10 @@ if(CESICHI_BUILD_TESTS)
     target_link_libraries(cesichi_tests PRIVATE cesichi_model)
     cesichi_warnings(cesichi_tests)
     add_test(NAME modele COMMAND cesichi_tests)
+
+    # Le test présenté à la soutenance : un programme à part, qui se lit d'un seul bloc
+    add_executable(test_nourrir tests/soutenance/test_nourrir.cpp)
+    target_link_libraries(test_nourrir PRIVATE cesichi_model)
+    cesichi_warnings(test_nourrir)
+    add_test(NAME nourrir COMMAND test_nourrir)
 endif()
