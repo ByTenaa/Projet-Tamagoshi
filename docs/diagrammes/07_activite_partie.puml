@@ -2,7 +2,7 @@
 ' Le déroulement d'une partie, du lancement à la fermeture.
 !include _style.iuml
 
-title Activité : une partie de Cesichi
+title Activité : une partie de Patata
 
 start
 :Lancer le jeu;
@@ -23,7 +23,7 @@ repeat
         :Pièces et décors\nremis à zéro à la validation;
       endif
     endif
-    :Choisir l'espèce (s'il y en a plusieurs)\net taper le nom (vide = « Cesichi »);
+    :Choisir l'espèce (s'il y en a plusieurs)\net taper le nom (vide = « Patata »);
     :Sauvegarder;
   else (Continuer)
     :Reprendre la créature sauvegardée;

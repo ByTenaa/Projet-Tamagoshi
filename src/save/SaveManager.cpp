@@ -80,14 +80,14 @@ bool SaveManager::exists() const {
 }
 
 fs::path SaveManager::defaultFolder() {
-    if (auto custom = envPath("CESICHI_SAVE_DIR")) return *custom;
+    if (auto custom = envPath("PATATA_SAVE_DIR")) return *custom;
 #if defined(_WIN32)
-    if (auto appData = envPath("APPDATA")) return *appData / "Cesichi";
+    if (auto appData = envPath("APPDATA")) return *appData / "Patata";
 #elif defined(__APPLE__)
-    if (auto home = envPath("HOME")) return *home / "Library" / "Application Support" / "Cesichi";
+    if (auto home = envPath("HOME")) return *home / "Library" / "Application Support" / "Patata";
 #else
-    if (auto xdg = envPath("XDG_DATA_HOME")) return *xdg / "Cesichi";
-    if (auto home = envPath("HOME")) return *home / ".local" / "share" / "Cesichi";
+    if (auto xdg = envPath("XDG_DATA_HOME")) return *xdg / "Patata";
+    if (auto home = envPath("HOME")) return *home / ".local" / "share" / "Patata";
 #endif
     return fs::path(".");   // dernier recours : le dossier courant
 }
@@ -95,7 +95,7 @@ fs::path SaveManager::defaultFolder() {
 std::string SaveManager::toText(const SaveData& data) {
     std::ostringstream out;
     out.imbue(std::locale::classic());
-    out << "# Sauvegarde de Cesichi (modifiable à la main, à vos risques)\n";
+    out << "# Sauvegarde de Patata (modifiable à la main, à vos risques)\n";
     out << "version=1\n";
     out << "coins=" << data.coins << '\n';
     out << "decors=";

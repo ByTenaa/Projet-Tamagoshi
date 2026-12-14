@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Génère TOUTES les ressources graphiques de Cesichi (pixel-art, 100 % procédural).
+Génère TOUTES les ressources graphiques de Patata (pixel-art, 100 % procédural).
 
     pip install pillow numpy
     python tools/make_assets.py

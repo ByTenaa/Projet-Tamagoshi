@@ -43,7 +43,7 @@ void testSave(TestRunner& t) {
     });
 
     t.run("disque : écrire puis relire, sans laisser de .tmp", [&] {
-        const fs::path folder = fs::temp_directory_path() / "cesichi_tests";
+        const fs::path folder = fs::temp_directory_path() / "patata_tests";
         fs::remove_all(folder);
         SaveManager saves(folder / "sous-dossier");
         CHECK(!saves.exists());

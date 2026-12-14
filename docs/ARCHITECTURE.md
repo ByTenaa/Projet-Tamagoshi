@@ -1,4 +1,4 @@
-# Architecture de Cesichi
+# Architecture de Patata
 
 Ce document explique comment le code est rangé et pourquoi.
 Pour **ajouter** quelque chose (une créature, un mini-jeu, un article...), lire d'abord [AJOUTER.md](AJOUTER.md),
@@ -45,7 +45,7 @@ Les diagrammes PlantUML et leur rendu PNG sont dans [diagrammes/](diagrammes) :
 - `screens/` ne connaît pas `app/` : un écran reçoit un `Context` (voir plus bas), jamais le `Game`.
   Il n'y a donc aucune dépendance circulaire.
 
-CMake le garantit : `model/` et `save/` forment la bibliothèque `cesichi_model`, compilée sans SFML.
+CMake le garantit : `model/` et `save/` forment la bibliothèque `patata_model`, compilée sans SFML.
 Les tests ne dépendent que d'elle, donc un `#include <SFML/...>` dans le modèle casserait leur compilation.
 
 **Pensé pour être étendu.** Les ajouts les plus courants se font dans une liste, sans toucher au reste du code :
@@ -246,14 +246,14 @@ Pendant le mode démo, la créature est immortelle. En le quittant, la vitesse r
 
 ## 9. Les tests
 
-**Tests du modèle** (`tests/`, exécutable `cesichi_tests`, enregistré dans CTest sous le nom `modele`).
+**Tests du modèle** (`tests/`, exécutable `patata_tests`, enregistré dans CTest sous le nom `modele`).
 - 58 tests répartis en 8 fichiers. Le petit framework fait maison est dans `check.hpp`.
 - Un nouveau fichier de tests est compilé tout seul. Il faut seulement appeler sa fonction dans `tests/main.cpp`.
 - Le hasard des mini-jeux utilise `std::mt19937` avec `rng() % n` et un mélange de Fisher-Yates écrit à la main.
   Une même graine donne donc la même partie sur tous les compilateurs. Ce n'est pas garanti avec
   `std::uniform_int_distribution` ni `std::shuffle`.
 
-**Tests à l'écran** (`Scenario`). La variable `CESICHI_SCENARIO` donne un fichier d'actions :
+**Tests à l'écran** (`Scenario`). La variable `PATATA_SCENARIO` donne un fichier d'actions :
 `wait`, `key`, `text`, `click`, `move`, `shot`, `quit`.
 - Chaque action devient un vrai `sf::Event`, qui suit le même chemin qu'une touche du clavier.
 - Les captures sont prises juste avant `display()`.

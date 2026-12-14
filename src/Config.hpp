@@ -11,7 +11,7 @@ namespace cfg {
 // --- Fenêtre ---------------------------------------------------------------------------------
 constexpr unsigned WindowWidth = 960;
 constexpr unsigned WindowHeight = 600;
-constexpr const char* WindowTitle = "Cesichi";
+constexpr const char* WindowTitle = "Patata";
 constexpr float PixelScale = 5.f;              // un pixel des dessins = 5 pixels à l'écran
 constexpr float MaxFrameDt = 0.1f;             // un dt réel plus grand (fenêtre déplacée...) est coupé
 
@@ -114,6 +114,6 @@ constexpr const char* SaveFileName = "partie.sav";
 
 // --- Divers ----------------------------------------------------------------------------------
 constexpr std::size_t MaxNameLength = 12;
-constexpr const char* DefaultName = "Cesichi";
+constexpr const char* DefaultName = "Patata";
 
 }  // namespace cfg

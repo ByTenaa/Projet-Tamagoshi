@@ -1,6 +1,6 @@
-# Cesichi
+# Patata
 
-Cesichi est un animal virtuel en pixel art : tu t'occupes d'une patate qui vit à la ferme.
+Patata est un animal virtuel en pixel art : tu t'occupes d'une patate qui vit à la ferme.
 Il faut la nourrir, la laver et jouer avec elle pour qu'elle grandisse en bonne santé.
 Elle devient ado, puis adulte, et sa forme dépend de la façon dont tu l'as soignée.
 
@@ -54,14 +54,15 @@ pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
 
 ### Avec VS Code
 
-Le dossier `.vscode` contient quatre tâches (menu *Terminal > Exécuter la tâche*) :
+Le dossier `.vscode` contient cinq tâches (menu *Terminal > Exécuter la tâche*) :
 
 | Tâche | Ce qu'elle fait |
 |---|---|
 | **Configurer** | `cmake -S . -B build` |
 | **Compiler** | `cmake --build build` (aussi Ctrl+Maj+B) |
 | **Lancer** | compile puis lance le jeu |
-| **Tests** | compile puis lance les tests du modèle |
+| **Tests** | compile puis lance tous les tests (CTest) |
+| **Test soutenance : nourrir** | compile puis lance seulement le test de soutenance |
 
 ### En ligne de commande
 
@@ -73,17 +74,17 @@ ctest --test-dir build -C Debug --output-on-failure
 ```
 
 Après la compilation, le dossier `assets/` est copié à côté de l'exécutable :
-on peut alors lancer `cesichi` d'un double-clic.
+on peut alors lancer `patata` d'un double-clic.
 
-Pour ne compiler que le modèle et ses tests, sans SFML : `cmake -S . -B build -DCESICHI_BUILD_GAME=OFF`.
+Pour ne compiler que le modèle et ses tests, sans SFML : `cmake -S . -B build -DPATATA_BUILD_GAME=OFF`.
 Pour forcer le téléchargement de SFML 2.6.2 même si une autre SFML est installée :
-`-DCESICHI_FETCH_SFML=ON`.
+`-DPATATA_FETCH_SFML=ON`.
 
 ## Les fichiers du jeu
 
 **Les images et les polices** (`assets/`) sont cherchées, dans l'ordre :
 
-1. dans le dossier donné par la variable d'environnement `CESICHI_ASSETS` ;
+1. dans le dossier donné par la variable d'environnement `PATATA_ASSETS` ;
 2. dans `./assets` (le dossier courant) ;
 3. dans `../assets` ;
 4. dans le dossier `assets/` du projet (chemin écrit par CMake à la compilation).
@@ -103,11 +104,11 @@ Le fichier est rangé dans :
 
 | Système | Dossier |
 |---|---|
-| Windows | `%APPDATA%\Cesichi` |
-| macOS | `~/Library/Application Support/Cesichi` |
-| Linux | `$XDG_DATA_HOME/Cesichi`, sinon `~/.local/share/Cesichi` |
+| Windows | `%APPDATA%\Patata` |
+| macOS | `~/Library/Application Support/Patata` |
+| Linux | `$XDG_DATA_HOME/Patata`, sinon `~/.local/share/Patata` |
 
-La variable d'environnement `CESICHI_SAVE_DIR` remplace ce dossier.
+La variable d'environnement `PATATA_SAVE_DIR` remplace ce dossier.
 Le jeu écrit d'abord `partie.sav.tmp`, puis le renomme : une coupure ne laisse jamais un fichier à moitié écrit.
 Un fichier abîmé ne fait pas planter le jeu : chaque valeur illisible reprend sa valeur par défaut.
 
@@ -123,7 +124,7 @@ Un fichier abîmé ne fait pas planter le jeu : chaque valeur illisible reprend 
   (touches, clics, texte, captures d'écran). Pendant un scénario, la vraie souris et le vrai clavier sont ignorés.
 
   ```bash
-  CESICHI_SAVE_DIR=/tmp/essai CESICHI_SCENARIO=tests/scenarios/tour_complet.txt ./build/cesichi
+  PATATA_SAVE_DIR=/tmp/essai PATATA_SCENARIO=tests/scenarios/tour_complet.txt ./build/patata
   ```
 
   Les commandes possibles (`wait`, `key`, `text`, `click`, `move`, `shot`, `quit`) sont décrites

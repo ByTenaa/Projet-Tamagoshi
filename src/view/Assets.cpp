@@ -10,11 +10,11 @@ namespace fs = std::filesystem;
 
 std::optional<fs::path> Assets::findFolder(std::vector<fs::path>& tried) {
     std::vector<fs::path> candidates;
-    if (const char* custom = std::getenv("CESICHI_ASSETS"); custom && *custom) candidates.emplace_back(custom);
+    if (const char* custom = std::getenv("PATATA_ASSETS"); custom && *custom) candidates.emplace_back(custom);
     candidates.emplace_back("assets");
     candidates.emplace_back("../assets");
-#ifdef CESICHI_ASSETS_DIR
-    candidates.emplace_back(CESICHI_ASSETS_DIR);
+#ifdef PATATA_ASSETS_DIR
+    candidates.emplace_back(PATATA_ASSETS_DIR);
 #endif
     for (const fs::path& candidate : candidates) {
         std::error_code error;

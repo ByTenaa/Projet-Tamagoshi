@@ -22,7 +22,7 @@ void showError(const std::string& utf8) {
     std::cerr << utf8 << '\n';
 #ifdef _WIN32
     const std::wstring wide = sf::String::fromUtf8(utf8.begin(), utf8.end()).toWideString();
-    MessageBoxW(nullptr, wide.c_str(), L"Cesichi", MB_ICONERROR | MB_OK);
+    MessageBoxW(nullptr, wide.c_str(), L"Patata", MB_ICONERROR | MB_OK);
 #endif
 }
 }  // namespace
@@ -44,7 +44,7 @@ int main() {
             return EXIT_FAILURE;
         }
         Scenario scenario;
-        if (const char* file = std::getenv("CESICHI_SCENARIO"); file && *file) {
+        if (const char* file = std::getenv("PATATA_SCENARIO"); file && *file) {
             scenario = Scenario::load(file, error);
             if (!error.empty()) {
                 showError(error);

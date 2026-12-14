@@ -15,7 +15,7 @@ enum class FontId {
 
 class Assets {
 public:
-    // Cherche dans CESICHI_ASSETS, ./assets, ../assets puis le dossier du projet ; « tried » liste les essais
+    // Cherche dans PATATA_ASSETS, ./assets, ../assets puis le dossier du projet ; « tried » liste les essais
     static std::optional<std::filesystem::path> findFolder(std::vector<std::filesystem::path>& tried);
 
     explicit Assets(std::filesystem::path folder);

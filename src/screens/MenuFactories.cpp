@@ -21,7 +21,7 @@ std::unique_ptr<Screen> MenuScreen::mainMenu(Context& ctx) {
          }},
         {"Règles", [&ctx] { ctx.screens.push(std::make_unique<RulesScreen>(ctx)); }},
         {"Quitter", [&ctx] { ctx.quit(); }}};
-    return std::make_unique<MenuScreen>(ctx, Style::Main, "CESICHI", std::vector<std::string>{"ton animal virtuel"},
+    return std::make_unique<MenuScreen>(ctx, Style::Main, "PATATA", std::vector<std::string>{"ton animal virtuel"},
                                         std::move(options), canContinue ? 0 : 1);
 }
 

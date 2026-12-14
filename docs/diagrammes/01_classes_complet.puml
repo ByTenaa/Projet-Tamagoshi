@@ -1,8 +1,8 @@
 @startuml 01_classes_complet
-' Cesichi : diagramme de classes complet (le code tel qu'il est). Types C++ abrégés : voir la légende.
+' Patata : diagramme de classes complet (le code tel qu'il est). Types C++ abrégés : voir la légende.
 !include _style.iuml
 
-title Cesichi : diagramme de classes complet
+title Patata : diagramme de classes complet
 
 ' ==============================================================================================
 package "app : la boucle de jeu et la fenêtre" as app #FDF1E6 {

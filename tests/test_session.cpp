@@ -37,7 +37,7 @@ void testSession(TestRunner& t) {
         s.newGame("");
         CHECK(s.hasPet());
         CHECK(s.getCoins() == 30);
-        CHECK(s.getCreature().getName() == "Cesichi");
+        CHECK(s.getCreature().getName() == "Patata");
     });
 
     t.run("nourrir coûte 5 pièces : faim +30, bonheur +4", [&] {

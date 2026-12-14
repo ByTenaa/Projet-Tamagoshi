@@ -16,7 +16,7 @@ public:
     bool exists() const;
     std::filesystem::path getFile() const { return folder / cfg::SaveFileName; }
 
-    // CESICHI_SAVE_DIR, sinon le dossier de données de l'utilisateur, selon le système
+    // PATATA_SAVE_DIR, sinon le dossier de données de l'utilisateur, selon le système
     static std::filesystem::path defaultFolder();
 
     // Conversion texte <-> données. Ligne illisible ou valeur absurde : on garde la valeur par défaut.

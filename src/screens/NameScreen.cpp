@@ -86,7 +86,7 @@ void NameScreen::draw(sf::RenderTarget& target) {
     view.draw(target);
 
     draw::panel(target, {170.f, 24.f, 620.f, 262.f}, sf::Color(252, 246, 226, 245), draw::col::Border, 5.f);
-    draw::text(target, assets, FontId::Title, "CESICHI", 40, draw::col::Ink, 480.f, 44.f, Align::Center);
+    draw::text(target, assets, FontId::Title, "PATATA", 40, draw::col::Ink, 480.f, 44.f, Align::Center);
     draw::text(target, assets, FontId::Text,
                std::string(species::agree(kind, "Ton nouveau ", "Ta nouvelle ")) + kind.name + " vient de naître !", 30,
                draw::col::Muted, 480.f, 96.f, Align::Center);

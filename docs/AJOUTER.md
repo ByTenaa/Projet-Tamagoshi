@@ -297,5 +297,5 @@ Pour vérifier un écran sans cliquer à la main, un **scénario** joue à ta pl
 (voir le README et `tests/scenarios/`) :
 
 ```bash
-CESICHI_SAVE_DIR=/tmp/essai CESICHI_SCENARIO=tests/scenarios/tour_complet.txt ./build/cesichi
+PATATA_SAVE_DIR=/tmp/essai PATATA_SCENARIO=tests/scenarios/tour_complet.txt ./build/patata
 ```

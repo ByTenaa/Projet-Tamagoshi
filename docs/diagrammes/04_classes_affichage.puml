@@ -175,7 +175,7 @@ note bottom of CreatureView
 end note
 
 note right of Assets
-  Cherche le dossier dans CESICHI_ASSETS, ./assets,
+  Cherche le dossier dans PATATA_ASSETS, ./assets,
   ../assets puis le dossier du projet (CMake).
   Image absente : texture vide et message, sans planter.
 end note

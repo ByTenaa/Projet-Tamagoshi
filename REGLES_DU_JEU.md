@@ -5,7 +5,7 @@ Toutes les valeurs ci-dessous viennent de `src/Config.hpp`.
 
 ## 1. Commencer
 
-- **Nouvelle partie** : tu choisis son nom (12 caractères au plus ; vide = « Cesichi »).
+- **Nouvelle partie** : tu choisis son nom (12 caractères au plus ; vide = « Patata »).
   Si une patate est déjà en vie, le jeu demande d'abord « Écraser la partie ? » (la réponse par défaut est *Non*).
   Si tu réponds *Oui*, tes pièces et tes décors repartent de zéro.
 - **Continuer** : reprend la partie sauvegardée. Le bouton est grisé s'il n'y a pas de patate en vie.

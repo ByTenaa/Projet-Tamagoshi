@@ -58,10 +58,10 @@ Context o-- SaveManager : save() : saves.save(session.toSaveData())
 Context o-- GameSession
 
 note right of SaveManager
-  Dossier : CESICHI_SAVE_DIR s'il existe, sinon
-  %APPDATA%\Cesichi (Windows),
-  ~/Library/Application Support/Cesichi (macOS),
-  $XDG_DATA_HOME/Cesichi ou ~/.local/share/Cesichi (Linux).
+  Dossier : PATATA_SAVE_DIR s'il existe, sinon
+  %APPDATA%\Patata (Windows),
+  ~/Library/Application Support/Patata (macOS),
+  $XDG_DATA_HOME/Patata ou ~/.local/share/Patata (Linux).
   Écriture dans partie.sav.tmp puis renommage :
   jamais de fichier à moitié écrit.
   Ligne illisible : valeur par défaut, sans planter.
